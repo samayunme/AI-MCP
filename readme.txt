@@ -4,7 +4,7 @@ Tags: ai, chatbot, mcp, ai agent, content generator
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,7 @@ AI MCP brings AI into WordPress and lets AI apps work on your site safely.
 * **Usage and limits**: tokens by day, model and feature. Daily limits per visitor and per user, a burst limit, and optional OpenAI moderation.
 * **MCP server**: connect Claude, ChatGPT, Cursor, ClickUp or any MCP client. 50+ tools for posts, pages, Elementor, WooCommerce orders, stock and products, users, comments, plugins and settings.
 * **AI Agent**: chat with your site in wp-admin and let the connected AI do the work, with an optional "ask before making changes" mode.
+* **CartFunnel module**: sales funnels for WooCommerce. Landing, optin, checkout, upsell, downsell and thank-you steps, order bumps, product options, checkout field editor, Store Checkout, A/B split tests, analytics, leads and import from CartFlows.
 * **Audit log and security**: every AI change is logged. Hashed access tokens, brute-force lockout, IP allow list, read-only switch, per-area permissions, and hard blocks on admin-level actions (creating administrators, changing the site URL or admin email, creating login credentials, switching AI MCP off).
 * **Automatic updates**: new versions come straight from the official GitHub releases through the normal WordPress updater, checksum-verified.
 
@@ -67,6 +68,9 @@ When you open Settings with a key saved, AI MCP asks that provider for its list 
 To check for updates, AI MCP asks the GitHub API for the latest release of github.com/samayunme/AI-MCP, about every few hours and when you click "Check again" in Dashboard > Updates. Sent: a standard request with the plugin version in the user agent; no site data. Updates download from the same repository.
 Terms: https://docs.github.com/site-policy/github-terms/github-terms-of-service Privacy: https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement
 
+= Optin webhooks (CartFunnel) =
+Only when you enter a webhook URL on a CartFunnel optin step: each signup (email, name, phone, funnel and step name, site URL, date) is sent to that URL. The terms of the service you choose apply.
+
 = MCP clients =
 The MCP server does not contact anything. Apps you connect (such as Claude, ChatGPT, Cursor or ClickUp) send requests to your site with an access token you create, and receive the data their tools ask for. Each app's own terms and privacy policy apply.
 
@@ -95,6 +99,13 @@ AI MCP updates from its official GitHub releases through the normal WordPress up
 Only if you turn on "Delete all AI MCP data when the plugin is deleted" in Settings.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: CartFunnel module. Sales funnels for WooCommerce with landing, optin, checkout, upsell, downsell and thank-you steps, its own CartFunnel menu and a CartFlows-style funnel editor.
+* New: checkout steps with their own products and prices, order bumps, product options, checkout field editor, four layouts and Store Checkout.
+* New: upsells and downsells after the order, A/B split tests, analytics per step, optin leads with CSV export and webhooks.
+* New: six starter funnels (Elementor-ready), JSON export and import, and import from CartFlows.
+* New: 25 MCP tools so an AI can build and tune funnels.
 
 = 1.1.0 =
 * New: Modules. Feature packs live in their own folder and switch on or off in AI MCP > Modules. Off modules load no code.

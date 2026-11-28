@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       AI MCP
  * Plugin URI:        https://github.com/samayunme/AI-MCP
- * Description:       AI for WordPress: chatbots, AI playground, content and image generation, AI forms, knowledge base (embeddings), editor and WooCommerce assistant, a full SEO module, discussions log, usage limits and a built-in MCP server. Works with OpenAI, Anthropic (Claude), Google Gemini, OpenRouter and any OpenAI-compatible API.
- * Version:           1.1.0
+ * Description:       AI for WordPress: chatbots, AI playground, content and image generation, AI forms, knowledge base (embeddings), editor and WooCommerce assistant, a full SEO module, CartFunnel sales funnels, discussions log, usage limits and a built-in MCP server. Works with OpenAI, Anthropic (Claude), Google Gemini, OpenRouter and any OpenAI-compatible API.
+ * Version:           1.2.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            WEBMOSH
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MOSHAI_VERSION', '1.1.0' );
+define( 'MOSHAI_VERSION', '1.2.0' );
 define( 'MOSHAI_FILE', __FILE__ );
 define( 'MOSHAI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOSHAI_URL', plugin_dir_url( __FILE__ ) );
@@ -66,7 +66,7 @@ add_action( 'plugins_loaded', 'moshai_boot' );
 function moshai_boot() {
 	MoshAI_DB::maybe_upgrade();
 	MoshAI_Settings::migrate();
-	MoshAI_Modules::init(); // Optional feature packs from /modules (SEO...). Off modules load nothing.
+	MoshAI_Modules::init(); // Optional feature packs from /modules (SEO, CartFunnel...). Off modules load nothing.
 	MoshAI_Core::init();
 	MoshAI_Chatbots::init();
 	MoshAI_Forms::init();
@@ -83,7 +83,7 @@ function moshai_boot() {
 	}
 }
 
-add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'moshai_action_links' );
+add_action( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'moshai_action_links' );
 
 function moshai_action_links( $links ) {
 	array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=moshai-settings' ) ) . '">' . esc_html__( 'Settings', 'ai-mcp' ) . '</a>' );

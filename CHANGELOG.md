@@ -1,5 +1,21 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.2.0
+
+- **New module: CartFunnel.** Sales funnels for WooCommerce with the same building blocks as CartFlows: landing, optin, checkout, upsell, downsell and thank-you steps. Switch it on in AI MCP > Modules; it gets its own CartFunnel menu (Dashboard, Funnels, Store Checkout, Settings).
+- **Checkout steps**: their own products and prices, order bumps (four positions, discounts, images), product options (pick one or many, change quantities), checkout field editor, four layouts (two column, one column, two step, modern), colors, button text, coupon and order notes switches.
+- **Upsells and downsells** after the order. Bank transfer, cheque and cash on delivery orders get the offer added in one click; card orders get a separate offer order paid on the WooCommerce pay page.
+- **Store Checkout**: send the WooCommerce checkout page and every cart to a funnel.
+- **A/B split tests** with traffic split, sticky visitors and "declare winner".
+- **Analytics**: visits, unique visitors, conversions, revenue, order bumps and offers per step and per day, plus a store-wide dashboard. Optin leads with CSV export and webhooks (Zapier, Make, n8n).
+- **Templates**: six starter funnels. With Elementor every step opens as a ready Elementor layout.
+- **Import from CartFlows**: funnels, step pages, Elementor layouts, products, order bumps and offers. CartFlows widgets become CartFunnel shortcodes. Plus JSON export and import between sites.
+- **25 MCP tools (cf_...)** so an AI can build, tune and report on every funnel.
+
+## v1.1.0
+
+- **Modules** and the **SEO module**: titles, descriptions, schema, sitemaps, redirects, 404 monitor, analysis and 17 MCP tools.
+
 ## v1.0.5
 
 - **Auto-updates from GitHub are back**: AI MCP is distributed from GitHub and webmosh.com, so new releases show up on the Plugins page and install automatically again. Every update zip is checked against GitHub's SHA-256 checksum and only ever comes from this repo.

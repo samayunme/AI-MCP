@@ -28,7 +28,7 @@ class MoshAI_Modules {
 	 */
 	public static function registry() {
 		$modules = array(
-			'seo'       => array(
+			'seo'        => array(
 				'name'        => __( 'SEO', 'ai-mcp' ),
 				'description' => __( 'Titles, meta descriptions, Open Graph, schema, XML sitemaps, breadcrumbs, redirects, 404 monitor, robots.txt, content and readability analysis. Every setting can be optimized by an AI through MCP.', 'ai-mcp' ),
 				'icon'        => 'dashicons-search',
@@ -36,13 +36,15 @@ class MoshAI_Modules {
 				'class'       => 'MoshAI_SEO',
 				'default'     => 1,
 			),
-			'cartflows' => array(
-				'name'        => __( 'CartFlows', 'ai-mcp' ),
-				'description' => __( 'Let an AI build and edit funnels, checkout and thank-you steps, order bumps and offers.', 'ai-mcp' ),
-				'icon'        => 'dashicons-randomize',
-				'soon'        => true,
+			'cartfunnel' => array(
+				'name'        => __( 'CartFunnel', 'ai-mcp' ),
+				'description' => __( 'Sales funnels for WooCommerce: landing, optin, checkout, upsell, downsell and thank-you steps, order bumps, product options, checkout field editor, Store Checkout, A/B split tests, analytics and import from CartFlows. An AI can build and tune every funnel through MCP.', 'ai-mcp' ),
+				'icon'        => 'dashicons-filter',
+				'file'        => 'modules/cartfunnel/module.php',
+				'class'       => 'MoshAI_CartFunnel',
+				'default'     => 0,
 			),
-			'backup'    => array(
+			'backup'     => array(
 				'name'        => __( 'Backups', 'ai-mcp' ),
 				'description' => __( 'Ask an AI to back up the site before big changes, list backups and restore them, using your backup plugin.', 'ai-mcp' ),
 				'icon'        => 'dashicons-backup',
@@ -190,10 +192,10 @@ class MoshAI_Modules {
 	/* ---------- MCP tools ---------- */
 
 	public static function tools( $tools ) {
-		$tools[] = MoshAI_MCP::tool( 'module_list', 'List AI MCP modules (SEO and future packs) with their on/off state. Each module adds its own tools when on.' );
+		$tools[] = MoshAI_MCP::tool( 'module_list', 'List AI MCP modules (SEO, CartFunnel and future packs) with their on/off state. Each module adds its own tools when on.' );
 		$tools[] = MoshAI_MCP::tool(
 			'module_set',
-			'Switch an AI MCP module on or off, e.g. id "seo". Takes effect on the next request: list tools again afterwards.',
+			'Switch an AI MCP module on or off, e.g. id "seo" or "cartfunnel". Takes effect on the next request: list tools again afterwards.',
 			array(
 				'id' => array( 'type' => 'string' ),
 				'on' => array( 'type' => 'boolean' ),
