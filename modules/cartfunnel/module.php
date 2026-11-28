@@ -41,6 +41,8 @@ class MoshAI_CartFunnel {
 	public static function init() {
 		MoshAI_CF_Data::init();
 		MoshAI_CF_Analytics::maybe_install();
+		add_action( 'init', array( __CLASS__, 'upgrade_templates' ), 30 );
+		add_action( 'added_post_meta', array( __CLASS__, 'new_step_template' ), 10, 4 );
 		MoshAI_CF_API::init();
 		MoshAI_CF_MCP::init();
 		if ( is_admin() ) {
@@ -52,6 +54,42 @@ class MoshAI_CartFunnel {
 			MoshAI_CF_Offers::init();
 			MoshAI_CF_Analytics::init();
 		}
+	}
+
+	/**
+	 * 1.2.1: steps show the site header and footer by default. Steps still on the old
+	 * "canvas" default move to "full_width" once.
+	 */
+	public static function upgrade_templates() {
+		if ( get_option( 'cartfunnel_tpl_121' ) ) {
+			return;
+		}
+		update_option( 'cartfunnel_tpl_121', 1, false );
+		$ids = get_posts(
+			array(
+				'post_type'      => MoshAI_CF_Data::STEP,
+				'post_status'    => 'any',
+				'posts_per_page' => 500,
+				'fields'         => 'ids',
+			)
+		);
+		foreach ( $ids as $id ) {
+			$saved = get_post_meta( $id, '_cf_settings', true );
+			if ( is_array( $saved ) && ( ! isset( $saved['template'] ) || 'canvas' === $saved['template'] ) ) {
+				$saved['template'] = 'full_width';
+				update_post_meta( $id, '_cf_settings', $saved );
+			}
+			MoshAI_CF_Data::template_meta( $id );
+		}
+	}
+
+	/** New steps (and copies without a template) get the site header and footer. */
+	public static function new_step_template( $meta_id, $post_id, $key, $value ) {
+		if ( '_cf_settings' !== $key || ! is_array( $value ) || isset( $value['template'] ) ) {
+			return;
+		}
+		$value['template'] = 'full_width';
+		update_post_meta( $post_id, '_cf_settings', $value );
 	}
 
 	/** WooCommerce is needed for checkout, offers and analytics. Landing and optin pages work without it. */

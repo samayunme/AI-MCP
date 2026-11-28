@@ -240,7 +240,9 @@ class MoshAI_CF_Checkout {
 		if ( ! empty( $s['heading'] ) ) {
 			$h .= '<h3 class="cf-checkout-heading">' . esc_html( $s['heading'] ) . '</h3>';
 		}
-		return $h . '<div class="cf-checkout cf-layout-' . esc_attr( $s['layout'] ) . '">' . do_shortcode( '[woocommerce_checkout]' ) . '</div>';
+		$trust = '<div class="cf-trust"><span class="cf-trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 9l-7 7Z"/></svg>' . esc_html__( 'Secure checkout', 'ai-mcp' ) . '</span><span class="cf-trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2Zm-8-2a3 3 0 0 1 6 0v2H9V7Zm4 10.7V19h-2v-1.3a2 2 0 1 1 2 0Z"/></svg>' . esc_html__( 'Encrypted payment details', 'ai-mcp' ) . '</span></div>';
+		$trust = apply_filters( 'cartfunnel_checkout_trust', $trust, $p->ID );
+		return $h . '<div class="cf-checkout cf-layout-' . esc_attr( $s['layout'] ) . '">' . $trust . do_shortcode( '[woocommerce_checkout]' ) . '</div>';
 	}
 
 	public static function hidden_field() {
