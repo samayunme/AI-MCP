@@ -1,5 +1,12 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.2.1
+
+- **New admin design.** Every AI MCP screen gets a rebuilt stylesheet: grouped sidebar next to the content, cleaner header, cards, stats, activity feed with inline status icons, modules, settings and AI Agent. It loads from a new file with a cache-busting version, so an old cached stylesheet can no longer break the layout.
+- **CartFunnel steps show your site header and footer by default** (Elementor "Full width" template). Existing steps on the old blank canvas are switched once; you can still pick Canvas per step.
+- **Polished checkout**: card layout, sticky order summary, cleaner fields, coupon bar, payment method cards, bigger place-order button and a secure-checkout bar (filter: cartfunnel_checkout_trust).
+- **Polished thank-you page**: order confirmation banner with the order number and receipt email, plus card-style order overview, items and addresses.
+
 ## v1.2.0
 
 - **New module: CartFunnel.** Sales funnels for WooCommerce with the same building blocks as CartFlows: landing, optin, checkout, upsell, downsell and thank-you steps. Switch it on in AI MCP > Modules; it gets its own CartFunnel menu (Dashboard, Funnels, Store Checkout, Settings).

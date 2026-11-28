@@ -1,0 +1,365 @@
+/* =====================================================================
+   AI MCP admin UI 1.2.1
+   Full stylesheet for every AI MCP screen. Replaces admin.css on AI MCP
+   pages (admin.css stays for the post editor assistant box).
+   Everything is scoped under .moshai-app so WordPress and other plugins
+   can not break the layout.
+   ===================================================================== */
+.moshai-app {
+	--mx-navy: #0b1220; --mx-blue: #0a86c4; --mx-azure: #31b5f2; --mx-cyan: #31b5f2; --mx-logo: #31b5f2;
+	--mx-ink: #0f172a; --mx-muted: #64748b; --mx-line: #e2e8f0; --mx-bg: #f6f8fb; --mx-soft: #eef7fd;
+	--mx-ok: #16a34a; --mx-bad: #dc2626; --mx-warn: #d97706;
+	--mx-r: 14px; --mx-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04);
+	max-width: 1560px; margin: 0 20px 40px 0; color: var(--mx-ink); font-size: 14px; line-height: 1.5;
+}
+.moshai-app *, .moshai-app *::before, .moshai-app *::after { box-sizing: border-box; }
+.moshai-app a { color: var(--mx-blue); }
+.moshai-app h2, .moshai-app h3 { color: var(--mx-ink); }
+.moshai-app ul { margin: 0; padding: 0; list-style: none; }
+.moshai-app ul li { margin: 0; }
+.moshai-app code { border-radius: 6px; }
+
+/* ---------- Header ---------- */
+.moshai-app .mx-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 16px 0 20px; padding: 16px 22px; border: 0; border-radius: 18px; background: #0b1220; background-image: radial-gradient(90% 160% at 100% 0%, rgba(49,181,242,.30) 0%, rgba(49,181,242,0) 60%), linear-gradient(120deg, #0b1220 0%, #0d1b2a 100%); color: #fff; box-shadow: 0 12px 30px rgba(11,18,32,.18); overflow: hidden; }
+.moshai-app .mx-brand { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.2px; color: #fff; line-height: 1.1; }
+.moshai-app .mx-brand img { display: block; width: 38px; height: 38px; border-radius: 10px; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+.moshai-app .mx-brand .dashicons { font-size: 26px; width: 26px; height: 26px; color: var(--mx-logo); }
+.moshai-app .mx-brand > span:not(.mx-ver) { display: flex; flex-direction: column; gap: 3px; }
+.moshai-app .mx-brand small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--mx-logo); }
+.moshai-app .mx-ver { display: inline-block; align-self: center; padding: 3px 9px; border-radius: 20px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); font-size: 11px; font-weight: 700; color: #cfe9f8; letter-spacing: 0; }
+.moshai-app .mx-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.moshai-app .mx-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 30px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff !important; text-decoration: none; font-weight: 600; font-size: 13px; line-height: 1.2; transition: background .15s; }
+.moshai-app .mx-pill:hover { background: rgba(255,255,255,.16); }
+.moshai-app .mx-pill:focus { box-shadow: 0 0 0 2px var(--mx-logo); outline: 0; }
+.moshai-app .mx-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.25); }
+.moshai-app .mx-pill.is-off .mx-dot { background: #ffb020; box-shadow: 0 0 0 3px rgba(255,176,32,.25); }
+.moshai-app .mx-pill.is-on .mx-dot, .moshai-app .mx-pill.mcp-live .mx-dot { background: #3ddc84; animation: mx-pulse 2s infinite; }
+.moshai-app .mx-pill.mcp-idle .mx-dot { background: var(--mx-logo); box-shadow: 0 0 0 3px rgba(49,181,242,.25); animation: none; }
+.moshai-app .mx-pill.mcp-waiting .mx-dot, .moshai-app .mx-pill.mcp-disabled .mx-dot { background: #8a93a3; box-shadow: none; animation: none; }
+.moshai-app .mx-pill.mcp-live { background: rgba(61,220,132,.14); border-color: rgba(61,220,132,.45); }
+@keyframes mx-pulse { 0% { box-shadow: 0 0 0 0 rgba(61,220,132,.55); } 70% { box-shadow: 0 0 0 7px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
+
+/* ---------- Shell: sidebar + content ---------- */
+.moshai-app .mx-shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 22px; align-items: start; }
+.moshai-app .mx-main { min-width: 0; }
+.moshai-app nav.mx-tabs, .moshai-app .mx-tabs.mx-side { position: sticky; top: 48px; z-index: 20; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 10px; border: 1px solid var(--mx-line); border-radius: 18px; background: #fff; box-shadow: var(--mx-shadow); max-height: calc(100vh - 70px); overflow-y: auto; }
+.moshai-app .mx-side-label { display: block; margin: 14px 12px 6px; padding: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #94a3b8; line-height: 1; }
+.moshai-app .mx-tabs .mx-side-label:first-child { margin-top: 6px; }
+.moshai-app .mx-tab { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 9px 12px; border: 0; border-radius: 10px; color: #334155; background: transparent; text-decoration: none; font-size: 13.5px; font-weight: 600; line-height: 1.3; box-shadow: none; transition: background .12s, color .12s; }
+.moshai-app .mx-tab .dashicons { flex: 0 0 auto; width: 18px; height: 18px; font-size: 18px; color: #94a3b8; transition: color .12s; }
+.moshai-app .mx-tab:hover { background: var(--mx-bg); color: var(--mx-ink); }
+.moshai-app .mx-tab:hover .dashicons { color: var(--mx-blue); }
+.moshai-app .mx-tab.is-active { background: var(--mx-soft); color: var(--mx-ink); box-shadow: inset 3px 0 0 var(--mx-logo); }
+.moshai-app .mx-tab.is-active .dashicons { color: var(--mx-blue); }
+.moshai-app .mx-tab:focus { outline: 2px solid var(--mx-azure); outline-offset: -2px; box-shadow: none; }
+.moshai-app .mx-tab.is-locked { color: #94a3b8; }
+.moshai-app .mx-tab.is-locked .dashicons { color: #cbd5e1; }
+.moshai-app .mx-panel[hidden] { display: none !important; }
+@media (max-width: 960px) {
+	.moshai-app .mx-shell { grid-template-columns: 1fr; }
+	.moshai-app nav.mx-tabs, .moshai-app .mx-tabs.mx-side { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; }
+	.moshai-app .mx-tab { width: auto; }
+	.moshai-app .mx-side-label { display: none; }
+}
+@media (max-width: 782px) { .moshai-app { margin-right: 10px; } }
+
+/* ---------- Cards, grids, headings ---------- */
+.moshai-app .mx-card { margin: 0 0 18px; padding: 22px 24px; background: #fff; border: 1px solid var(--mx-line); border-radius: 18px; box-shadow: var(--mx-shadow); }
+.moshai-app .mx-card h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 0; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.moshai-app .mx-card h2 .dashicons { color: var(--mx-blue); }
+.moshai-app .mx-card > p.mx-help { margin: -6px 0 14px; }
+.moshai-app .mx-section { margin: 22px 0 10px; padding-top: 16px; border-top: 1px solid var(--mx-line); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--mx-muted); }
+.moshai-app .mx-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 2px 0 18px; }
+.moshai-app .mx-page-head h2 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -.3px; }
+.moshai-app .mx-page-head .mx-help { margin: 0; max-width: 760px; font-size: 13px; }
+.moshai-app .mx-page-head .mx-row { margin: 0; }
+.moshai-app .mx-h2-link { margin-left: auto; font-size: 13px; font-weight: 600; text-decoration: none; }
+.moshai-app .mx-h2-link:hover { text-decoration: underline; }
+.moshai-app .mx-grid { display: grid; gap: 16px 18px; }
+.moshai-app .mx-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moshai-app .mx-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.moshai-app .mx-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.moshai-app .mx-grid-home { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.moshai-app .mx-span-2 { grid-column: span 2; }
+.moshai-app .mx-key-wide { grid-column: 1 / -1; }
+.moshai-app .mx-grid > .mx-card { margin: 0; }
+.moshai-app .mx-panel > .mx-grid, .moshai-app .mx-panel > .mx-card + .mx-grid { margin-bottom: 18px; }
+.moshai-app .mx-grid + .mx-card, .moshai-app .mx-grid + .mx-grid { margin-top: 18px; }
+@media (max-width: 1100px) { .moshai-app .mx-grid-home { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .moshai-app .mx-grid-3, .moshai-app .mx-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .moshai-app .mx-grid-2, .moshai-app .mx-grid-3, .moshai-app .mx-grid-4 { grid-template-columns: 1fr; } .moshai-app .mx-span-2 { grid-column: auto; } }
+
+/* ---------- Forms ---------- */
+.moshai-app .mx-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; min-width: 0; }
+.moshai-app .mx-grid .mx-field { margin-bottom: 0; }
+.moshai-app .mx-label { display: block; font-weight: 600; font-size: 13px; color: #1e293b; }
+.moshai-app .mx-help { margin: 0; color: var(--mx-muted); font-size: 12.5px; line-height: 1.55; }
+.moshai-app input[type=text], .moshai-app input[type=password], .moshai-app input[type=number], .moshai-app input[type=email], .moshai-app input[type=url], .moshai-app input[type=search], .moshai-app select, .moshai-app textarea { width: 100%; max-width: 100%; min-height: 40px; margin: 0; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 10px; background-color: #fff; color: var(--mx-ink); font-size: 14px; line-height: 1.4; box-shadow: none; transition: border-color .15s, box-shadow .15s; }
+.moshai-app select { padding-right: 30px; }
+.moshai-app textarea { line-height: 1.55; }
+.moshai-app textarea.code, .moshai-app input.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.moshai-app input:focus, .moshai-app select:focus, .moshai-app textarea:focus { border-color: var(--mx-azure); box-shadow: 0 0 0 3px rgba(49,181,242,.2); outline: none; }
+.moshai-app input[type=color] { width: 64px; height: 40px; padding: 3px; border-radius: 10px; border: 1px solid #cbd5e1; }
+.moshai-app .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 10px; border-color: #cbd5e1; color: #1e293b; background: #fff; font-weight: 600; line-height: 1.2; box-shadow: none; }
+.moshai-app .button:hover { border-color: var(--mx-azure); color: var(--mx-blue); background: #fff; }
+.moshai-app .button .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.moshai-app .button-primary { background: var(--mx-logo); border-color: #1a9fdc; color: #04121c; }
+.moshai-app .button-primary:hover, .moshai-app .button-primary:focus { background: #5cc6f5; border-color: #1a9fdc; color: #04121c; }
+.moshai-app .button-primary:disabled { background: #a9dcf5 !important; border-color: #a9dcf5 !important; color: #33464f !important; }
+.moshai-app .button.is-busy { opacity: .75; cursor: progress; }
+.moshai-app .button.mx-danger { color: #b32d2e; border-color: #f0b4b4; }
+.moshai-app .button.mx-danger:hover { background: #fdf2f2; color: #8a1f1f; border-color: #b32d2e; }
+.moshai-app .mx-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.moshai-app .mx-row input[type=text], .moshai-app .mx-row input[type=password] { flex: 1; min-width: 180px; width: auto; }
+.moshai-app .mx-field .mx-row { margin: 0; }
+.moshai-app .mx-filter { margin-bottom: 12px; }
+
+/* Toggle switch */
+.moshai-app .mx-toggle { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; cursor: pointer; }
+.moshai-app .mx-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.moshai-app .mx-switch { position: relative; flex: 0 0 auto; width: 40px; height: 22px; margin-top: 1px; border-radius: 22px; background: #cbd5e1; transition: background .15s; }
+.moshai-app .mx-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.moshai-app .mx-toggle input:checked + .mx-switch { background: var(--mx-blue); }
+.moshai-app .mx-toggle input:checked + .mx-switch::after { transform: translateX(18px); }
+.moshai-app .mx-toggle input:focus-visible + .mx-switch { box-shadow: 0 0 0 3px rgba(49,181,242,.35); }
+.moshai-app .mx-toggle-text { display: flex; flex-direction: column; gap: 2px; }
+.moshai-app .mx-toggle-text small { color: var(--mx-muted); font-size: 12.5px; }
+
+/* Badges */
+.moshai-app .mx-badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; background: var(--mx-soft); color: var(--mx-blue); font-size: 11px; font-weight: 700; line-height: 1.6; vertical-align: middle; }
+.moshai-app .mx-badge.is-on { background: #dcfce7; color: #166534; }
+.moshai-app .mx-badge.is-off { background: #f1f5f9; color: var(--mx-muted); }
+.moshai-app .mx-badge.is-warn { background: #fef3c7; color: #92400e; }
+
+/* ---------- Home ---------- */
+.moshai-app .mx-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 14px 24px; align-items: center; padding: 26px; border-color: #cde8f8; background: linear-gradient(135deg, #f2f9fe 0%, #eafaff 100%); }
+.moshai-app .mx-hero h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+.moshai-app .mx-hero p { margin: 0; }
+.moshai-app .mx-hero > .mx-help { grid-column: 1 / -1; }
+.moshai-app .mx-connect { display: flex; gap: 8px; }
+.moshai-app .mx-connect select { flex: 0 0 170px; width: auto; }
+.moshai-app .mx-connect input { flex: 1; min-width: 0; }
+.moshai-app .mx-connect .button { min-height: 40px; padding: 0 20px; }
+@media (max-width: 1100px) { .moshai-app .mx-hero { grid-template-columns: 1fr; } .moshai-app .mx-connect { flex-wrap: wrap; } }
+.moshai-app .mx-stat { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; background: #fff; border: 1px solid var(--mx-line); border-radius: 16px; box-shadow: var(--mx-shadow); overflow: hidden; }
+.moshai-app .mx-stat::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, var(--mx-logo), var(--mx-blue)); }
+.moshai-app .mx-stat-val { font-size: 28px; font-weight: 800; color: var(--mx-ink); line-height: 1.1; letter-spacing: -.5px; }
+.moshai-app .mx-stat-label { color: var(--mx-muted); font-size: 13px; font-weight: 500; }
+.moshai-app .mx-bars { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding-top: 6px; }
+.moshai-app .mx-bar { flex: 1; min-width: 4px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--mx-azure), var(--mx-blue)); }
+.moshai-app .mx-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.moshai-app .mx-action { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px; border: 1px solid var(--mx-line); border-radius: 12px; background: var(--mx-bg); color: var(--mx-ink); text-decoration: none; font-weight: 600; transition: all .12s; }
+.moshai-app .mx-action:hover { border-color: var(--mx-azure); background: #fff; color: var(--mx-blue); transform: translateY(-1px); box-shadow: var(--mx-shadow); }
+.moshai-app .mx-action::after { content: "\2192"; color: var(--mx-azure); }
+.moshai-app .moshai-copy { display: inline-block; padding: 5px 9px; border: 1px dashed #c9d3e3; border-radius: 8px; background: var(--mx-bg); cursor: copy; word-break: break-all; }
+.moshai-app .moshai-copy:hover { border-color: var(--mx-blue); }
+
+/* AI changes feed */
+.moshai-app .mx-feed { margin: 0; padding: 0; list-style: none; }
+.moshai-app .mx-feed > li { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 11px 0; border-top: 1px solid var(--mx-line); }
+.moshai-app .mx-feed > li:first-child { border-top: 0; padding-top: 2px; }
+.moshai-app .mx-feed > li > .dashicons { flex: 0 0 30px; width: 30px; height: 30px; margin: 0; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; line-height: 30px; background: #f1f5f9; color: var(--mx-muted); }
+.moshai-app .mx-feed > li > div { flex: 1; min-width: 0; padding-top: 1px; }
+.moshai-app .mx-feed .is-ok > .dashicons { background: #dcfce7; color: var(--mx-ok); }
+.moshai-app .mx-feed .is-fail > .dashicons { background: #fee2e2; color: var(--mx-bad); }
+.moshai-app .mx-feed .is-blocked > .dashicons { background: #fef3c7; color: var(--mx-warn); }
+.moshai-app .mx-feed-what { font-weight: 600; color: var(--mx-ink); word-break: break-word; }
+.moshai-app .mx-feed-meta { margin-top: 2px; color: var(--mx-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moshai-app .mx-feed-empty { color: var(--mx-muted); }
+.moshai-app .mx-mini-list { margin: 0 0 12px; }
+.moshai-app .mx-mini-list li { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--mx-line); }
+.moshai-app .mx-mini-list li:first-child { border-top: 0; }
+.moshai-app .mx-mini-list li span:last-child { margin-left: auto; color: var(--mx-muted); font-size: 12px; }
+.moshai-app .mx-state { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #94a3b8; vertical-align: middle; }
+.moshai-app .mx-state-live { background: #3ddc84; }
+.moshai-app .mx-state-idle { background: var(--mx-logo); }
+
+/* MCP card and tab */
+.moshai-app .mx-mcp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.moshai-app .mx-mcp-big { margin: 4px 0 12px; }
+.moshai-app .mx-mcp-big .mx-pill { background: #0b1220; border-color: #0b1220; color: #fff !important; font-size: 14px; padding: 9px 16px; }
+.moshai-app .mx-token-reveal { margin: 6px 0 14px; padding: 16px 18px; border-radius: 14px; background: #0b1220; color: #fff; }
+.moshai-app .mx-token-reveal .mx-help { color: #b9c3cf; }
+.moshai-app .mx-token { display: block; padding: 10px 12px; border: 1px dashed var(--mx-logo); border-radius: 9px; background: #0b1a24; color: var(--mx-logo); font-size: 14px; word-break: break-all; cursor: copy; }
+.moshai-app .mx-hardlimits { margin-top: 14px; padding: 12px 14px; border: 1px solid #c7e9fb; border-radius: 12px; background: #f0f9fe; }
+.moshai-app .mx-hardlimits .dashicons { margin-right: 4px; color: var(--mx-blue); }
+.moshai-app .mx-checks { margin: 12px 0 0 18px; list-style: disc; color: var(--mx-muted); }
+.moshai-app .mx-checks li { margin-bottom: 4px; }
+.moshai-app .mx-code { display: block; padding: 14px; border: 0; border-radius: 12px; background: #0b1220; color: #e6edff; font-size: 12px; overflow-x: auto; }
+
+/* Locks */
+.moshai-app .mx-locked { padding: 46px 24px; text-align: center; }
+.moshai-app .mx-locked h2 { justify-content: center; font-size: 19px; }
+.moshai-app .mx-locked p { max-width: 620px; margin-left: auto; margin-right: auto; }
+.moshai-app .mx-lock-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px; background: #0b1220; }
+.moshai-app .mx-lock-icon .dashicons { width: 30px; height: 30px; font-size: 30px; color: var(--mx-logo); }
+
+/* ---------- Editors (chatbots, forms) ---------- */
+.moshai-app .mx-editor { display: grid; grid-template-columns: 230px minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+.moshai-app .mx-editor > .mx-card { margin: 0; }
+@media (max-width: 1360px) { .moshai-app .mx-editor { grid-template-columns: 210px minmax(0, 1fr); } .moshai-app .mx-preview-col { grid-column: 1 / -1; } }
+@media (max-width: 782px) { .moshai-app .mx-editor { grid-template-columns: 1fr; } }
+.moshai-app .mx-list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.moshai-app .mx-list-head h2 { margin: 0; }
+.moshai-app .mx-list li { margin: 0 0 4px; }
+.moshai-app .mx-list button { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; width: 100%; padding: 9px 11px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--mx-ink); text-align: left; cursor: pointer; }
+.moshai-app .mx-list button small { width: 100%; color: var(--mx-muted); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.moshai-app .mx-list button:hover { background: var(--mx-bg); }
+.moshai-app .mx-list button.is-active { background: var(--mx-soft); border-color: #cde8f8; }
+.moshai-app .mx-edit-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.moshai-app .mx-edit-head h2 { margin: 0; font-size: 18px; }
+.moshai-app .mx-new-only { display: none; }
+.moshai-app .mx-editor.is-new .mx-new-only { display: flex; }
+.moshai-app .mx-advanced { margin: 18px 0 4px; padding: 0 16px; border: 1px solid var(--mx-line); border-radius: 12px; }
+.moshai-app .mx-advanced > summary { padding: 12px 0; font-weight: 600; color: var(--mx-muted); cursor: pointer; }
+.moshai-app .mx-advanced[open] { padding-bottom: 16px; }
+.moshai-app .mx-edit-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--mx-line); }
+.moshai-app .mx-preview-col .moshai-window { height: 520px; }
+.moshai-app .mx-preview-col .moshai-form { max-width: none; }
+
+/* ---------- Studio ---------- */
+.moshai-app .mx-subtabs { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: #e9eef5; }
+.moshai-app .mx-subtabs button { padding: 8px 16px; border: 0; border-radius: 9px; background: none; color: var(--mx-muted); font-weight: 600; cursor: pointer; }
+.moshai-app .mx-subtabs button.is-active { background: #fff; color: var(--mx-ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.moshai-app .moshai-output { position: relative; margin-top: 14px; padding: 16px 18px; border: 1px solid var(--mx-line); border-radius: 12px; background: var(--mx-bg); }
+.moshai-app .moshai-output.is-error { background: #fff4f4; border-color: #f3c5c5; color: #9b1c1c; }
+.moshai-app .mx-pre { margin: 0; font-family: inherit; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-wrap: break-word; }
+.moshai-app .mx-copy-out { margin-top: 10px !important; }
+.moshai-app .moshai-meta { color: var(--mx-muted); font-size: 12.5px; }
+.moshai-app .moshai-preview { height: 100%; min-height: 380px; max-height: 560px; padding: 4px 20px; border: 1px solid var(--mx-line); border-radius: 12px; background: #fff; overflow: auto; }
+.moshai-app .moshai-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+.moshai-app .mx-image { margin: 0; border: 1px solid var(--mx-line); border-radius: 12px; background: var(--mx-bg); overflow: hidden; }
+.moshai-app .mx-image img { display: block; width: 100%; height: auto; }
+.moshai-app .mx-image figcaption { display: flex; flex-direction: column; gap: 6px; padding: 10px; font-size: 12px; }
+
+/* ---------- Knowledge ---------- */
+.moshai-app .mx-progressbar { height: 6px; margin: 0 0 8px; border-radius: 6px; background: #e9eef5; overflow: hidden; }
+.moshai-app .mx-progressbar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--mx-azure), var(--mx-blue)); transition: width .3s; }
+.moshai-app .moshai-progress { color: var(--mx-muted); font-size: 12.5px; }
+.moshai-app .mx-hit { margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--mx-blue); }
+.moshai-app .mx-hit p { margin: 4px 0 0; color: var(--mx-muted); }
+
+/* ---------- Tables, activity ---------- */
+.moshai-app .mx-table-wrap { overflow-x: auto; }
+.moshai-app table.mx-table, .moshai-app .mx-card table.widefat { border: 1px solid var(--mx-line); border-radius: 12px; border-collapse: separate; border-spacing: 0; overflow: hidden; box-shadow: none; }
+.moshai-app .mx-table th { background: var(--mx-bg); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: var(--mx-muted); }
+.moshai-app .mx-table td { vertical-align: top; }
+.moshai-app .mx-table details pre { max-width: 460px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+.moshai-app .mx-convo { border-bottom: 1px solid var(--mx-line); }
+.moshai-app .mx-convo > summary { display: flex; justify-content: space-between; gap: 12px; padding: 11px 4px; list-style: none; cursor: pointer; }
+.moshai-app .mx-convo > summary::-webkit-details-marker { display: none; }
+.moshai-app .mx-convo-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moshai-app .mx-convo-meta { color: var(--mx-muted); font-size: 12px; white-space: nowrap; }
+.moshai-app .mx-thread { display: flex; flex-direction: column; gap: 6px; max-width: 780px; padding: 4px 4px 14px; }
+.moshai-app .mx-dmsg { max-width: 85%; padding: 8px 12px; border-radius: 12px; }
+.moshai-app .mx-dmsg-user { align-self: flex-end; background: var(--mx-blue); color: #fff; }
+.moshai-app .mx-dmsg-assistant { align-self: flex-start; background: var(--mx-bg); }
+
+/* ---------- Settings ---------- */
+.moshai-app .mx-settings { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; padding-bottom: 70px; }
+.moshai-app .mx-settings-single { grid-template-columns: minmax(0, 1fr); }
+.moshai-app .mx-settings .mx-side { position: sticky; top: 48px; display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid var(--mx-line); border-radius: 14px; background: #fff; }
+.moshai-app .mx-settings .mx-side a { padding: 8px 12px; border-radius: 9px; color: #334155; font-weight: 600; text-decoration: none; }
+.moshai-app .mx-settings .mx-side a:hover { background: var(--mx-bg); color: var(--mx-blue); }
+@media (max-width: 900px) { .moshai-app .mx-settings { grid-template-columns: 1fr; } .moshai-app .mx-settings .mx-side { position: static; flex-direction: row; flex-wrap: wrap; } }
+.moshai-app .mx-settings-body > .mx-card { scroll-margin-top: 110px; }
+.moshai-app .mx-key { padding: 14px 16px; border: 1px solid var(--mx-line); border-radius: 12px; background: var(--mx-bg); }
+.moshai-app .mx-key-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.moshai-app .mx-key .mx-row { margin: 10px 0 6px; }
+.moshai-app .mx-remove-key { font-size: 12px; }
+.moshai-app .mx-savebar, .mx-savebar { position: fixed; left: 50%; bottom: 22px; z-index: 9999; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 20px; border-radius: 14px; background: #0b1220; color: #fff; font-weight: 600; box-shadow: 0 12px 34px rgba(11,18,32,.35); transform: translateX(-50%); }
+.mx-savebar[hidden] { display: none !important; }
+
+/* ---------- Modules ---------- */
+.moshai-app .mx-modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.moshai-app .mx-module { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid var(--mx-line); border-radius: 16px; background: #fff; box-shadow: var(--mx-shadow); transition: border-color .15s, box-shadow .15s; }
+.moshai-app .mx-module.is-on { border-color: #b9e3f8; box-shadow: 0 0 0 3px rgba(49,181,242,.12); }
+.moshai-app .mx-module.is-soon { background: #fafbfd; box-shadow: none; }
+.moshai-app .mx-module-icon { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; background: #0b1220; color: var(--mx-logo); }
+.moshai-app .mx-module.is-soon .mx-module-icon { background: #e9eef5; color: #94a3b8; }
+.moshai-app .mx-module-icon .dashicons { width: 22px; height: 22px; font-size: 22px; }
+.moshai-app .mx-module-body { flex: 1; min-width: 0; }
+.moshai-app .mx-module-body h3 { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; font-size: 15px; }
+.moshai-app .mx-module-body p { margin: 0; color: var(--mx-muted); font-size: 13px; line-height: 1.5; }
+.moshai-app .mx-module-error { margin-top: 8px !important; color: #b42318 !important; }
+.moshai-app .mx-module-switch { margin-top: 2px; padding: 0; }
+
+/* ---------- AI Agent ---------- */
+.moshai-app .mx-agent { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.moshai-app .mx-agent-main { display: flex; flex-direction: column; height: calc(100vh - 230px); min-height: 520px; padding: 0 !important; overflow: hidden; }
+.moshai-app .mx-agent-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--mx-line); }
+.moshai-app .mx-agent-head h2 { margin: 0 0 2px; }
+.moshai-app .mx-agent-head .mx-help { margin: 0; }
+.moshai-app .mx-agent-log { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px; background: var(--mx-bg); overflow-y: auto; }
+.moshai-app .mx-agent-log:empty { display: none; }
+.moshai-app .mx-agent-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; background: var(--mx-bg); text-align: center; }
+.moshai-app .mx-agent-empty[hidden] { display: none; }
+.moshai-app .mx-agent-empty > .dashicons { width: 42px; height: 42px; font-size: 42px; color: var(--mx-blue); }
+.moshai-app .mx-agent-empty h3 { margin: 10px 0 6px; font-size: 20px; }
+.moshai-app .mx-agent-empty p { max-width: 560px; margin: 0 0 16px; color: var(--mx-muted); }
+.moshai-app .mx-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.moshai-app .mx-chip { padding: 7px 14px; border: 1px solid var(--mx-line); border-radius: 20px; background: #fff; color: var(--mx-ink); font-size: 13px; cursor: pointer; }
+.moshai-app .mx-chip:hover { border-color: var(--mx-blue); color: var(--mx-blue); }
+.moshai-app .mx-msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; line-height: 1.55; word-wrap: break-word; }
+.moshai-app .mx-msg-user { align-self: flex-end; background: var(--mx-blue); color: #fff; border-bottom-right-radius: 4px; }
+.moshai-app .mx-msg-assistant { align-self: flex-start; background: #fff; border: 1px solid var(--mx-line); border-bottom-left-radius: 4px; }
+.moshai-app .mx-msg-assistant pre { padding: 10px; border-radius: 8px; background: #0f1729; color: #e6edf7; overflow: auto; }
+.moshai-app .mx-msg-error { align-self: stretch; max-width: none; background: #fff1f0; border: 1px solid #ffc9c4; color: #a3170b; }
+.moshai-app .mx-li { position: relative; display: block; padding-left: 14px; }
+.moshai-app .mx-li::before { content: ""; position: absolute; left: 3px; top: .65em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; }
+.moshai-app .mx-typing { display: flex; align-items: center; gap: 4px; }
+.moshai-app .mx-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--mx-blue); animation: mxBlink 1.2s infinite ease-in-out; }
+.moshai-app .mx-typing span:nth-child(2) { animation-delay: .2s; }
+.moshai-app .mx-typing span:nth-child(3) { animation-delay: .4s; }
+.moshai-app .mx-typing em { margin-left: 8px; color: var(--mx-muted); font-style: normal; font-size: 12px; }
+@keyframes mxBlink { 0%, 80%, 100% { opacity: .25; transform: scale(.85); } 40% { opacity: 1; transform: scale(1); } }
+.moshai-app .mx-step { align-self: flex-start; max-width: 92%; border: 1px solid var(--mx-line); border-left: 3px solid #9aa4b5; border-radius: 8px; background: #fff; font-size: 12.5px; }
+.moshai-app .mx-step.is-done { border-left-color: #1f9d55; }
+.moshai-app .mx-step.is-done.is-write { border-left-color: var(--mx-blue); }
+.moshai-app .mx-step.is-error { border-left-color: #d63638; }
+.moshai-app .mx-step.is-denied { border-left-color: #9aa4b5; opacity: .75; }
+.moshai-app .mx-step.is-waiting { border-left-color: #ffb020; }
+.moshai-app .mx-step summary { display: flex; align-items: center; gap: 6px; padding: 6px 10px; list-style: none; cursor: pointer; }
+.moshai-app .mx-step summary::-webkit-details-marker { display: none; }
+.moshai-app .mx-step summary .dashicons { width: 16px; height: 16px; font-size: 16px; }
+.moshai-app .mx-step.is-done .dashicons { color: #1f9d55; }
+.moshai-app .mx-step.is-error .dashicons { color: #d63638; }
+.moshai-app .mx-step.is-waiting .dashicons { color: #c98400; }
+.moshai-app .mx-step-args { max-width: 520px; color: var(--mx-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.moshai-app .mx-step-body { display: grid; gap: 8px; padding: 0 10px 10px; }
+.moshai-app .mx-step-body em { font-style: normal; font-weight: 600; color: var(--mx-muted); }
+.moshai-app .mx-step-body pre, .moshai-app .mx-pending-item pre { max-height: 220px; margin: 4px 0 0; padding: 8px; border-radius: 6px; background: var(--mx-bg); font-size: 12px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.moshai-app .mx-agent-pending { max-height: 40vh; padding: 14px 20px; border-top: 1px solid #ffd98a; background: #fffaf0; overflow-y: auto; }
+.moshai-app .mx-pending-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.moshai-app .mx-pending-head .dashicons { color: #c98400; }
+.moshai-app .mx-pending-item { margin-bottom: 8px; padding: 8px 10px; border: 1px solid #f3e1b5; border-radius: 8px; background: #fff; }
+.moshai-app .mx-pending-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.moshai-app .mx-pending-actions .mx-help { margin: 0 0 0 6px; }
+.moshai-app .mx-agent-input { display: flex; align-items: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--mx-line); background: #fff; }
+.moshai-app .mx-agent-input textarea { flex: 1; min-height: 44px; max-height: 220px; padding: 11px 13px; border-color: var(--mx-line); border-radius: 12px; line-height: 1.45; resize: none; }
+.moshai-app .mx-agent-input .button-primary { height: 44px; padding: 0 22px; border-radius: 12px; }
+.moshai-app .mx-agent.is-working .mx-agent-input .button-primary { opacity: .6; }
+.moshai-app .mx-agent-side { position: sticky; top: 48px; display: grid; gap: 18px; }
+.moshai-app .mx-agent-side .mx-card { margin: 0; }
+.moshai-app .mx-agent-side h3 { margin-top: 0; }
+.moshai-app .mx-tool-groups { margin: 0 0 10px; }
+.moshai-app .mx-tool-groups li { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 6px; }
+.moshai-app .mx-tool-groups li.is-on .dashicons { color: #1f9d55; }
+.moshai-app .mx-tool-groups li.is-off { color: var(--mx-muted); }
+@media (max-width: 1100px) { .moshai-app .mx-agent { grid-template-columns: 1fr; } .moshai-app .mx-agent-side { position: static; } .moshai-app .mx-agent-main { height: 70vh; } }
+
+/* ---------- Toast ---------- */
+.mx-toast { position: fixed; right: 24px; bottom: 24px; z-index: 10000; max-width: 420px; padding: 12px 16px; border-radius: 12px; background: #0b1220; color: #fff; font-weight: 600; box-shadow: 0 10px 30px rgba(11,18,32,.3); }
+.mx-toast.is-success { background: #15803d; }
+.mx-toast.is-error { background: #b42318; }
+.mx-toast[hidden] { display: none !important; }
+
+/* ---------- Editor assistant box (post screens) ---------- */
+#moshai-assistant-box .moshai-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+#moshai-assistant-box .moshai-actions .button { min-height: 30px; padding: 4px 6px; line-height: 1.3; white-space: normal; }
+#moshai-assistant-box .moshai-result { max-height: 360px; margin-top: 8px; padding: 10px; border-radius: 6px; background: #f6f7f7; overflow: auto; }
+#moshai-assistant-box .moshai-result-text { font-size: 13px; line-height: 1.5; }
+#moshai-assistant-box .moshai-result-text h2, #moshai-assistant-box .moshai-result-text h3 { margin: 8px 0 4px; font-size: 14px; }
+#moshai-assistant-box .moshai-result-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+#moshai-assistant-box .moshai-title-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e0e0e0; font-size: 13px; }
+#moshai-assistant-box .moshai-err { margin: 0; color: #b32d2e; }

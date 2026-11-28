@@ -3,7 +3,7 @@
  * Plugin Name:       AI MCP
  * Plugin URI:        https://github.com/samayunme/AI-MCP
  * Description:       AI for WordPress: chatbots, AI playground, content and image generation, AI forms, knowledge base (embeddings), editor and WooCommerce assistant, a full SEO module, CartFunnel sales funnels, discussions log, usage limits and a built-in MCP server. Works with OpenAI, Anthropic (Claude), Google Gemini, OpenRouter and any OpenAI-compatible API.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            WEBMOSH
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MOSHAI_VERSION', '1.2.0' );
+define( 'MOSHAI_VERSION', '1.2.1' );
 define( 'MOSHAI_FILE', __FILE__ );
 define( 'MOSHAI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOSHAI_URL', plugin_dir_url( __FILE__ ) );
@@ -83,9 +83,28 @@ function moshai_boot() {
 	}
 }
 
-add_action( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'moshai_action_links' );
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'moshai_action_links' );
 
 function moshai_action_links( $links ) {
 	array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=moshai-settings' ) ) . '">' . esc_html__( 'Settings', 'ai-mcp' ) . '</a>' );
 	return $links;
+}
+
+/*
+ * 1.2.1: AI MCP screens use assets/css/ui.css, a complete rewrite of the admin design.
+ * The file name and its modified time are the cache key, so a stale admin.css held by a
+ * browser, host cache or CDN can no longer break the layout.
+ */
+add_action( 'admin_enqueue_scripts', 'moshai_admin_ui_css', 99 );
+
+function moshai_admin_ui_css( $hook ) {
+	if ( ! wp_style_is( 'moshai-admin', 'enqueued' ) || false === strpos( (string) $hook, 'moshai' ) ) {
+		return;
+	}
+	$file = MOSHAI_DIR . 'assets/css/ui.css';
+	if ( ! file_exists( $file ) ) {
+		return;
+	}
+	wp_dequeue_style( 'moshai-admin' );
+	wp_enqueue_style( 'moshai-ui', MOSHAI_URL . 'assets/css/ui.css', array( 'dashicons' ), MOSHAI_VERSION . '.' . (int) filemtime( $file ) );
 }
