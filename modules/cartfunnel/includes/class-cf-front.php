@@ -377,7 +377,7 @@ class MoshAI_CF_Front {
 		if ( ! $p ) {
 			return;
 		}
-		wp_enqueue_style( 'cartfunnel-front', MOSHAI_CF_URL . 'assets/cf-front.css', array(), MOSHAI_VERSION );
+		wp_enqueue_style( 'cartfunnel-front', MOSHAI_CF_URL . 'assets/cf-front.css', array(), MOSHAI_VERSION . '.' . (int) @filemtime( MOSHAI_CF_DIR . 'assets/cf-front.css' ) );
 		$s   = MoshAI_CF_Data::step_settings( $p->ID );
 		$css = '.cartfunnel-step{--cf-primary:' . esc_attr( self::color( $p->ID ) ) . ';}';
 		if ( ! empty( $s['custom_css'] ) ) {
@@ -529,6 +529,13 @@ class MoshAI_CF_Front {
 			return $h;
 		}
 		ob_start();
+		if ( ! $order->has_status( 'failed' ) ) {
+			echo '<div class="cf-ty-hero"><span class="cf-ty-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z"/></svg></span>';
+			/* translators: %s: order number */
+			echo '<div class="cf-ty-hero-text"><strong>' . sprintf( esc_html__( 'Order #%s', 'ai-mcp' ), esc_html( $order->get_order_number() ) ) . '</strong>';
+			/* translators: %s: billing email */
+			echo '<span>' . sprintf( esc_html__( 'We sent your receipt to %s.', 'ai-mcp' ), esc_html( $order->get_billing_email() ) ) . '</span></div></div>';
+		}
 		echo '<div class="woocommerce cf-order-details">';
 		wc_get_template( 'checkout/thankyou.php', array( 'order' => $order ) );
 		echo '</div>';
