@@ -4,7 +4,7 @@ Tags: ai, chatbot, mcp, ai agent, content generator
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,26 @@ Only if you turn on "Delete all AI MCP data when the plugin is deleted" in Setti
 
 == Changelog ==
 
+= 1.3.0 =
+* New: Backups module. Database and file backups stored in a private, web-blocked folder: one click, daily or weekly schedule, keep the newest N, downloads and database restore with an automatic safety copy first.
+* New: 6 MCP tools (backup_list, backup_create, backup_restore, backup_delete, backup_get_settings, backup_update_settings) so an AI can back up the site before big changes. Restores need confirm "RESTORE".
+* SEO: cart, checkout, my account and funnel checkout, upsell, downsell and thank-you steps are now noindex and left out of the sitemap by default. Landing and optin steps stay visible. Switch: SEO > Taxonomies & archives > Special pages.
+* Checked for PHP 7.4 to 8.4 compatibility; runs on PHP 8.1 in production.
+
+= 1.2.4 =
+* CartFunnel design previews are read-only pictures (no clickable buttons, inputs or links inside), which also fixes tiles spilling their content.
+
+= 1.2.3 =
+* New: CartFunnel checkout design gallery. 8 prebuilt checkout and thank-you designs with a live preview and a light/dark switch. Apply one to Store Checkout, create a new Store Checkout or a separate funnel with it.
+
+= 1.2.2 =
+* CartFunnel pages take the theme's colors: surfaces, borders and muted text are mixed from the theme text color, so they read right on light, dark and colored sites. Brand color is optional, with contrast-safe button text.
+
+= 1.2.1 =
+* New admin design for every AI MCP screen, loaded from a new cache-busted stylesheet.
+* CartFunnel steps show the site header and footer by default (Elementor "Full width").
+* Polished CartFunnel checkout and thank-you pages.
+
 = 1.2.0 =
 * New: CartFunnel module. Sales funnels for WooCommerce with landing, optin, checkout, upsell, downsell and thank-you steps, its own CartFunnel menu and a CartFlows-style funnel editor.
 * New: checkout steps with their own products and prices, order bumps, product options, checkout field editor, four layouts and Store Checkout.
@@ -113,6 +133,9 @@ Only if you turn on "Delete all AI MCP data when the plugin is deleted" in Setti
 * New: 17 MCP tools so an AI can audit and optimize the whole site's SEO and change any SEO setting.
 * New: dashboard redesign with a grouped sidebar.
 
+= 1.0.6 =
+* Security: MCP and AI Agent tool results mask API keys, tokens and passwords, and masked values can never be written back as a setting.
+
 = 1.0.5 =
 * Automatic updates from the official GitHub releases are back, checksum-verified.
 
@@ -122,6 +145,9 @@ Only if you turn on "Delete all AI MCP data when the plugin is deleted" in Setti
 = 1.0.3 =
 * All admin output is escaped late with wp_kses().
 * Cleaner IP allow list checks.
+
+= 1.0.2 =
+* Automatic updates from GitHub releases, checksum-verified, plus self-update tools for MCP apps and the AI Agent.
 
 = 1.0.1 =
 * AI can now turn Elementor MCP on or off (it is a site setting, not an experiment, so it was missing from the Elementor features list).

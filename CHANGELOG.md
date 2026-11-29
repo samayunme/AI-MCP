@@ -1,5 +1,17 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.3.0
+
+- **New module: Backups.** AI MCP now makes its own backups, no other plugin needed. Back up the database, the files (all of wp-content or only uploads) or both with one click, or daily / weekly on a schedule. Backups live in a private folder inside uploads that the web can't open, and only the newest ones you choose to keep stay on disk. Switch it on in AI MCP > Modules; it gets its own **Backups** screen.
+- **Downloads and restore.** Download the database or the files zip of any backup. Restore puts the database back as it was; a safety backup of the current database is made first, your current MCP connection stays connected, and a backup made on another site address is refused. Files are restored by hand from the zip.
+- **6 MCP tools** (`backup_list`, `backup_create`, `backup_restore`, `backup_delete`, `backup_get_settings`, `backup_update_settings`) so an AI can back up the site before big changes. Restores need `confirm: "RESTORE"` and the "Plugins, plugin settings" permission.
+- **SEO: shop pages stay out of Google by default.** Cart, checkout, my account and CartFunnel / CartFlows checkout, upsell, downsell and thank-you steps now get noindex and are left out of the sitemap. Landing and optin steps stay visible, and any page set to "Show in search results" still shows. Switch: SEO > Taxonomies & archives > Special pages, or `archives.noindex_store_pages`.
+- **PHP compatibility checked for 7.4 to 8.4** across every file; runs in production on PHP 8.1.
+
+## v1.2.4
+
+- **CartFunnel design previews are read-only pictures**: no nested buttons, inputs or links inside the preview tiles, which also stops tiles spilling their content.
+
 ## v1.2.3
 
 - **Checkout designs for CartFunnel.** The Store Checkout screen now has a gallery of 8 prebuilt checkout + thank-you designs: Classic, Express, Course Enrollment, Trust Builder, Two-Step, Bold Offer, Minimal and Service Booking. Pick one (tile or dropdown) and a live preview of its checkout and thank-you pages shows underneath, with a light/dark theme switch.
@@ -33,6 +45,10 @@
 ## v1.1.0
 
 - **Modules** and the **SEO module**: titles, descriptions, schema, sitemaps, redirects, 404 monitor, analysis and 17 MCP tools.
+
+## v1.0.6
+
+- **Security fix**: MCP and AI Agent tool results now mask API keys, tokens, passwords and other secrets (by setting name and by known key formats), and a masked value can never be written back as a setting. If you used 1.0.5 or older with an MCP app, rotate your AI provider keys.
 
 ## v1.0.5
 
@@ -75,4 +91,4 @@ Download the latest **ai-mcp-x.x.x.zip** from the Releases page, then in WordPre
 - **WEBMOSH branding** and color theme.
 
 ### Requirements
-WordPress 6.0+, PHP 7.4+. WooCommerce and Elementor are optional.
+WordPress 6.2+, PHP 7.4+. WooCommerce and Elementor are optional.
