@@ -50,6 +50,7 @@ class MoshAI_CF_Front {
 		if ( $p ) {
 			$classes[] = 'cartfunnel-step';
 			$classes[] = 'cartfunnel-' . MoshAI_CF_Data::step_type( $p->ID );
+			$classes[] = self::color( $p->ID ) ? 'cf-brand' : 'cf-theme-colors';
 		}
 		return $classes;
 	}
@@ -369,7 +370,30 @@ class MoshAI_CF_Front {
 			$s = MoshAI_CF_Data::step_settings( $step_id );
 			$c = isset( $s['primary_color'] ) ? (string) $s['primary_color'] : '';
 		}
-		return $c ? $c : (string) MoshAI_CF_Data::setting( 'primary_color' );
+		if ( $c ) {
+			return $c;
+		}
+		$g = (string) MoshAI_CF_Data::setting( 'primary_color' );
+		// The stock orange means "not chosen": pages then take their colors from the theme.
+		return ( $g && '#f06335' !== strtolower( $g ) ) ? $g : '';
+	}
+
+	/** Black or white text, whichever reads better on $hex. */
+	public static function on_color( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return '#fff';
+		}
+		$lum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $w ) {
+			$c    = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$c    = $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 );
+			$lum += $w * $c;
+		}
+		return $lum > 0.4 ? '#000' : '#fff';
 	}
 
 	public static function assets() {
@@ -379,11 +403,14 @@ class MoshAI_CF_Front {
 		}
 		wp_enqueue_style( 'cartfunnel-front', MOSHAI_CF_URL . 'assets/cf-front.css', array(), MOSHAI_VERSION . '.' . (int) @filemtime( MOSHAI_CF_DIR . 'assets/cf-front.css' ) );
 		$s   = MoshAI_CF_Data::step_settings( $p->ID );
-		$css = '.cartfunnel-step{--cf-primary:' . esc_attr( self::color( $p->ID ) ) . ';}';
+		$brand = self::color( $p->ID );
+		$css   = $brand ? '.cartfunnel-step{--cf-brand:' . esc_attr( $brand ) . ';--cf-on-brand:' . esc_attr( self::on_color( $brand ) ) . ';}' : '';
 		if ( ! empty( $s['custom_css'] ) ) {
 			$css .= "\n" . wp_strip_all_tags( (string) $s['custom_css'] );
 		}
-		wp_add_inline_style( 'cartfunnel-front', $css );
+		if ( '' !== $css ) {
+			wp_add_inline_style( 'cartfunnel-front', $css );
+		}
 		wp_enqueue_script( 'cartfunnel-front', MOSHAI_CF_URL . 'assets/cf-front.js', array( 'jquery' ), MOSHAI_VERSION, true );
 		wp_localize_script(
 			'cartfunnel-front',

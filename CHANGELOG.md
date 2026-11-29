@@ -1,5 +1,10 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.2.2
+
+- **CartFunnel blends into any theme.** Checkout, thank-you, optin, offer and order bump styles no longer use fixed white cards or gray text. Surfaces, borders and muted text are mixed from the theme's own text color, so they read right on light, dark and colored sites. Inputs, notices and the place-order button keep the theme's styling.
+- **Brand color is optional.** Leave CartFunnel's color at its default and pages take the theme's colors. Set a color (globally or per step) and buttons, links and highlights use it, with black or white button text picked for contrast.
+
 ## v1.2.1
 
 - **New admin design.** Every AI MCP screen gets a rebuilt stylesheet: grouped sidebar next to the content, cleaner header, cards, stats, activity feed with inline status icons, modules, settings and AI Agent. It loads from a new file with a cache-busting version, so an old cached stylesheet can no longer break the layout.
