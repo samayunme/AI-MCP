@@ -4,7 +4,7 @@ Tags: ai, chatbot, mcp, ai agent, content generator
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,11 @@ AI MCP updates from its official GitHub releases through the normal WordPress up
 Only if you turn on "Delete all AI MCP data when the plugin is deleted" in Settings.
 
 == Changelog ==
+
+= 1.3.1 =
+* New: upload a backup in AI MCP > Backups. Takes a .sql or .sql.gz database dump (from AI MCP, phpMyAdmin or another backup plugin), a zip holding a .sql, or a files zip.
+* New: Scan the backup folder. Files too big to upload can be copied in by FTP and turned into backups. MCP tool backup_scan does the same for an AI.
+* Database restore now reads standard mysqldump and phpMyAdmin exports (multi-line statements, no DROP TABLE), keeps this site's address and refuses dumps with a different table prefix.
 
 = 1.3.0 =
 * New: Backups module. Database and file backups stored in a private, web-blocked folder: one click, daily or weekly schedule, keep the newest N, downloads and database restore with an automatic safety copy first.

@@ -1,5 +1,11 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.3.1
+
+- **Upload a backup.** AI MCP > Backups has a new **Upload a backup** card. It takes a database dump (`.sql` or `.sql.gz`) from AI MCP, phpMyAdmin or another backup plugin, a zip that holds a `.sql`, or a zip of site files. Uploaded backups get an "Uploaded" badge and restore like any other.
+- **Scan the backup folder.** Files bigger than the server's upload limit can be copied into the backup folder by FTP or the host's file manager; **Scan the backup folder** turns them into backups. The `backup_scan` MCP tool does the same for an AI.
+- **Smarter database restore.** Reads standard mysqldump and phpMyAdmin exports (multi-line `CREATE TABLE`, exports without `DROP TABLE`), always keeps this site's address (`siteurl` and `home`) and refuses a dump whose tables use a different prefix.
+
 ## v1.3.0
 
 - **New module: Backups.** AI MCP now makes its own backups, no other plugin needed. Back up the database, the files (all of wp-content or only uploads) or both with one click, or daily / weekly on a schedule. Backups live in a private folder inside uploads that the web can't open, and only the newest ones you choose to keep stay on disk. Switch it on in AI MCP > Modules; it gets its own **Backups** screen.
