@@ -1,4 +1,4 @@
-/* CartFunnel: checkout design gallery with a live preview, shown on the Store Checkout screen. */
+/* CartFunnel: checkout design gallery with a read-only preview, shown on the Store Checkout screen. */
 (function () {
 	'use strict';
 	var D = window.CartFunnelDesigns;
@@ -41,22 +41,28 @@
 		if (location.hash === '#/store') { window.dispatchEvent(new HashChangeEvent('hashchange')); } else { location.hash = '#/store'; }
 	}
 
+	/* A preview is a picture: shown inside an inert box so nothing in it can be clicked, typed or focused. */
+	function shot(html, cls) {
+		return '<div class="cfd-shot ' + (cls || '') + '" inert aria-hidden="true">' + html + '</div>';
+	}
+
 	function tiles() {
 		return D.designs.map(function (d) {
-			return '<button type="button" class="cfd-tile' + (d.id === state.sel ? ' is-on' : '') + '" data-cfd="' + esc(d.id) + '" aria-pressed="' + (d.id === state.sel) + '">' +
+			var on = d.id === state.sel;
+			return '<div class="cfd-tile' + (on ? ' is-on' : '') + '" role="button" tabindex="0" data-cfd="' + esc(d.id) + '" aria-pressed="' + on + '" aria-label="' + esc(d.name) + '">' +
 				(d.id === D.current && storeId() ? '<span class="cfd-cur">In use</span>' : '') +
-				'<span class="cfd-thumb"><span class="cfd-thumb-inner cartfunnel-step">' + d.checkout + '</span></span>' +
-				'<span class="cfd-tile-body"><strong>' + esc(d.name) + '</strong><span>' + esc(d.tag) + '</span></span></button>';
+				'<div class="cfd-thumb">' + shot(d.checkout, 'cfd-thumb-inner cartfunnel-step') + '</div>' +
+				'<div class="cfd-tile-body"><strong>' + esc(d.name) + '</strong><span>' + esc(d.tag) + '</span></div></div>';
 		}).join('');
 	}
 
 	function preview() {
 		var d = byId[state.sel];
 		var brand = D.brand ? ' style="--cf-brand:' + esc(D.brand) + ';--cfd-btn:' + esc(D.brand) + ';--cfd-btn-text:' + esc(D.onBrand || '#fff') + '"' : '';
-		return '<div class="cfd-bar"><div><h3>' + esc(d.name) + ' <span class="cfa-help">&middot; ' + esc(d.tag) + '</span></h3><p>' + esc(d.desc) + '</p></div>' +
+		return '<div class="cfd-bar"><div><h3>' + esc(d.name) + ' <span class="cfa-help">&middot; ' + esc(d.tag) + ' &middot; Preview</span></h3><p>' + esc(d.desc) + '</p></div>' +
 			'<div class="cfd-tools"><span class="cfd-seg"><button type="button" data-cfd-tab="checkout" class="' + (state.tab === 'checkout' ? 'is-on' : '') + '">Checkout</button><button type="button" data-cfd-tab="thankyou" class="' + (state.tab === 'thankyou' ? 'is-on' : '') + '">Thank you</button></span>' +
 			'<span class="cfd-seg"><button type="button" data-cfd-dark="0" class="' + (!state.dark ? 'is-on' : '') + '">Light theme</button><button type="button" data-cfd-dark="1" class="' + (state.dark ? 'is-on' : '') + '">Dark theme</button></span></div></div>' +
-			'<div class="cfd-canvas cartfunnel-step' + (state.dark ? ' is-dark' : '') + '"' + brand + '>' + d[state.tab] + '</div>';
+			'<div class="cfd-canvas' + (state.dark ? ' is-dark' : '') + '"' + brand + '>' + shot(d[state.tab], 'cartfunnel-step') + '</div>';
 	}
 
 	function buttons() {
@@ -68,7 +74,7 @@
 	}
 
 	function actions(text, bad) {
-		var note = text || ('Preview uses sample data. On your site, colors, fonts and buttons come from your theme' + (D.brand ? ' and your CartFunnel color' : '') + '.');
+		var note = text || ('Preview only, with sample data. On your site, colors, fonts and buttons come from your theme' + (D.brand ? ' and your CartFunnel color' : '') + '.');
 		return '<span class="cfa-help"' + (text ? ' style="color:' + (bad ? '#b91c1c' : '#15803d') + ';font-weight:600"' : '') + '>' + esc(note) + '</span>' + buttons();
 	}
 
@@ -78,6 +84,13 @@
 		$('.cfd-actions', box).innerHTML = actions(text, bad);
 		var sel = $('[data-cfd-select]', box);
 		if (sel) { sel.value = state.sel; }
+	}
+
+	function pick(box, id) {
+		state.sel = id;
+		state.tab = 'checkout';
+		render(box);
+		$('.cfd-preview', box).scrollIntoView({ behavior: 'smooth', block: 'start' });
 	}
 
 	function build() {
@@ -92,16 +105,15 @@
 		box.addEventListener('change', function (e) {
 			if (e.target.matches('[data-cfd-select]')) { state.sel = e.target.value; state.tab = 'checkout'; render(box); }
 		});
+		box.addEventListener('keydown', function (e) {
+			var tile = e.target.closest && e.target.closest('[data-cfd]');
+			if (tile && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(box, tile.getAttribute('data-cfd')); }
+		});
 		box.addEventListener('click', function (e) {
+			var tile = e.target.closest('[data-cfd]');
+			if (tile && box.contains(tile)) { pick(box, tile.getAttribute('data-cfd')); return; }
 			var t = e.target.closest('button');
 			if (!t || !box.contains(t) || t.disabled) { return; }
-			if (t.hasAttribute('data-cfd')) {
-				state.sel = t.getAttribute('data-cfd');
-				state.tab = 'checkout';
-				render(box);
-				$('.cfd-preview', box).scrollIntoView({ behavior: 'smooth', block: 'start' });
-				return;
-			}
 			if (t.hasAttribute('data-cfd-tab')) { state.tab = t.getAttribute('data-cfd-tab'); render(box); return; }
 			if (t.hasAttribute('data-cfd-dark')) { state.dark = t.getAttribute('data-cfd-dark') === '1'; render(box); return; }
 			var d = byId[state.sel];
