@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       AI MCP
  * Plugin URI:        https://github.com/samayunme/AI-MCP
- * Description:       AI for WordPress: chatbots, AI playground, content and image generation, AI forms, knowledge base (embeddings), editor and WooCommerce assistant, a full SEO module, CartFunnel sales funnels, discussions log, usage limits and a built-in MCP server. Works with OpenAI, Anthropic (Claude), Google Gemini, OpenRouter and any OpenAI-compatible API.
- * Version:           1.2.4
+ * Description:       AI for WordPress: chatbots, AI playground, content and image generation, AI forms, knowledge base (embeddings), editor and WooCommerce assistant, a full SEO module, CartFunnel sales funnels, backups, discussions log, usage limits and a built-in MCP server. Works with OpenAI, Anthropic (Claude), Google Gemini, OpenRouter and any OpenAI-compatible API.
+ * Version:           1.3.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            WEBMOSH
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MOSHAI_VERSION', '1.2.4' );
+define( 'MOSHAI_VERSION', '1.3.0' );
 define( 'MOSHAI_FILE', __FILE__ );
 define( 'MOSHAI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOSHAI_URL', plugin_dir_url( __FILE__ ) );
@@ -59,6 +59,7 @@ register_deactivation_hook( __FILE__, 'moshai_deactivate' );
 function moshai_deactivate() {
 	wp_clear_scheduled_hook( 'moshai_daily' );
 	wp_unschedule_hook( 'moshai_kb_sync_post' );
+	wp_clear_scheduled_hook( 'moshai_backup_cron' );
 }
 
 add_action( 'plugins_loaded', 'moshai_boot' );
