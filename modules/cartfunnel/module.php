@@ -18,6 +18,7 @@
  *   includes/class-cf-api.php        one action API shared by the dashboard (REST) and MCP tools
  *   includes/class-cf-mcp.php        MCP tools so an AI can build and tune funnels
  *   includes/class-cf-admin.php      CartFunnel menu and dashboard app
+ *   includes/class-cf-designs.php    prebuilt checkout + thank-you designs with a live preview
  *
  * @package AI_MCP
  */
@@ -29,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'MOSHAI_CF_DIR', __DIR__ . '/' );
 define( 'MOSHAI_CF_URL', MOSHAI_URL . 'modules/cartfunnel/' );
 
-foreach ( array( 'data', 'templates', 'front', 'checkout', 'offers', 'analytics', 'porter', 'api', 'mcp', 'admin' ) as $moshai_cf_part ) {
+foreach ( array( 'data', 'templates', 'front', 'checkout', 'offers', 'analytics', 'porter', 'api', 'mcp', 'admin', 'designs' ) as $moshai_cf_part ) {
 	require_once MOSHAI_CF_DIR . 'includes/class-cf-' . $moshai_cf_part . '.php';
 }
 unset( $moshai_cf_part );
@@ -45,6 +46,7 @@ class MoshAI_CartFunnel {
 		add_action( 'added_post_meta', array( __CLASS__, 'new_step_template' ), 10, 4 );
 		MoshAI_CF_API::init();
 		MoshAI_CF_MCP::init();
+		MoshAI_CF_Designs::init();
 		if ( is_admin() ) {
 			MoshAI_CF_Admin::init();
 		}
