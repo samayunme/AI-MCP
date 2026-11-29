@@ -246,7 +246,65 @@ class MoshAI_SEO_Meta {
 		if ( 'publish' !== $post->post_status && 'inherit' !== $post->post_status ) {
 			return true;
 		}
+		if ( self::store_noindex() && self::is_store_page( $post ) ) {
+			return true;
+		}
 		return ! (int) self::type_setting( $post->post_type, 'index' );
+	}
+
+	/** "Hide cart, checkout, account and funnel steps" (on by default). A page set to "index" still shows. */
+	public static function store_noindex() {
+		return (bool) (int) MoshAI_SEO_Settings::get( 'archives.noindex_store_pages', 1 );
+	}
+
+	/**
+	 * Store pages nobody should land on from Google: WooCommerce cart, checkout and my account,
+	 * plus CartFunnel and CartFlows steps that are not landing or optin pages (checkout, upsell,
+	 * downsell, thank you).
+	 */
+	public static function is_store_page( $post ) {
+		$post = get_post( $post );
+		if ( ! $post ) {
+			return false;
+		}
+		if ( in_array( (int) $post->ID, self::store_page_ids(), true ) ) {
+			return true;
+		}
+		$type = self::funnel_step_type( $post );
+		return null !== $type && ! in_array( $type, array( 'landing', 'optin' ), true );
+	}
+
+	/** Step type of a CartFunnel or CartFlows step, null for anything else. */
+	public static function funnel_step_type( $post ) {
+		if ( 'cartfunnel_step' === $post->post_type ) {
+			return class_exists( 'MoshAI_CF_Data' ) ? (string) MoshAI_CF_Data::step_type( $post->ID ) : (string) get_post_meta( $post->ID, '_cf_type', true );
+		}
+		if ( 'cartflows_step' === $post->post_type ) {
+			return (string) get_post_meta( $post->ID, 'wcf-step-type', true );
+		}
+		return null;
+	}
+
+	/** Page IDs of the WooCommerce cart, checkout and my account pages. */
+	public static function store_page_ids() {
+		static $ids = null;
+		if ( null !== $ids ) {
+			return $ids;
+		}
+		$found = array();
+		if ( function_exists( 'wc_get_page_id' ) ) {
+			foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+				$id = (int) wc_get_page_id( $page );
+				if ( $id > 0 ) {
+					$found[] = $id;
+				}
+			}
+		}
+		$found = array_values( array_unique( array_filter( array_map( 'absint', (array) apply_filters( 'moshai_seo_store_pages', $found ) ) ) ) );
+		if ( did_action( 'woocommerce_init' ) || ! class_exists( 'WooCommerce' ) ) {
+			$ids = $found; // Cache only once WooCommerce is ready.
+		}
+		return $found;
 	}
 
 	public static function is_term_noindex( $term ) {
