@@ -46,9 +46,11 @@ class MoshAI_Modules {
 			),
 			'backup'     => array(
 				'name'        => __( 'Backups', 'ai-mcp' ),
-				'description' => __( 'Ask an AI to back up the site before big changes, list backups and restore them, using your backup plugin.', 'ai-mcp' ),
+				'description' => __( 'Database and file backups stored privately on your server: one click, daily or weekly schedule, downloads and database restore with an automatic safety copy. An AI can back up the site before big changes through MCP.', 'ai-mcp' ),
 				'icon'        => 'dashicons-backup',
-				'soon'        => true,
+				'file'        => 'modules/backup/module.php',
+				'class'       => 'MoshAI_Backup',
+				'default'     => 0,
 			),
 		);
 		return apply_filters( 'moshai_modules', $modules );

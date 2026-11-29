@@ -65,6 +65,9 @@ class MoshAI_SEO_Sitemaps {
 
 	public static function posts_args( $args, $type ) {
 		$ids = self::excluded_ids();
+		if ( MoshAI_SEO_Meta::store_noindex() ) {
+			$ids = array_merge( $ids, self::store_ids( $type ) );
+		}
 		if ( $ids ) {
 			$args['post__not_in'] = isset( $args['post__not_in'] ) ? array_merge( (array) $args['post__not_in'], $ids ) : $ids;
 		}
@@ -81,6 +84,45 @@ class MoshAI_SEO_Sitemaps {
 			),
 		);
 		return $args;
+	}
+
+	/** Cart, checkout and account pages, and funnel steps that are not landing or optin pages. */
+	private static function store_ids( $type ) {
+		$own_index = function ( $id ) {
+			return 'index' !== MoshAI_SEO_Meta::get( $id, 'robots_index' );
+		};
+		if ( 'page' === $type ) {
+			return array_values( array_filter( MoshAI_SEO_Meta::store_page_ids(), $own_index ) );
+		}
+		$keys = array(
+			'cartfunnel_step' => '_cf_type',
+			'cartflows_step'  => 'wcf-step-type',
+		);
+		if ( ! isset( $keys[ $type ] ) ) {
+			return array();
+		}
+		$ids = get_posts(
+			array(
+				'post_type'      => $type,
+				'post_status'    => 'publish',
+				'posts_per_page' => 1000,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+					'relation' => 'OR',
+					array(
+						'key'     => $keys[ $type ],
+						'compare' => 'NOT EXISTS',
+					),
+					array(
+						'key'     => $keys[ $type ],
+						'value'   => array( 'landing', 'optin' ),
+						'compare' => 'NOT IN',
+					),
+				),
+			)
+		);
+		return array_values( array_filter( array_map( 'intval', $ids ), $own_index ) );
 	}
 
 	public static function terms_args( $args, $tax ) {
