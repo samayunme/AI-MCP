@@ -14,7 +14,7 @@ class MoshAI_Backup_Admin {
 
 	public static function init() {
 		add_filter( 'moshai_admin_tabs', array( __CLASS__, 'tab' ) );
-		foreach ( array( 'run', 'delete', 'restore', 'settings', 'download' ) as $a ) {
+		foreach ( array( 'run', 'delete', 'restore', 'settings', 'download', 'upload', 'scan' ) as $a ) {
 			add_action( 'admin_post_moshai_backup_' . $a, array( __CLASS__, 'handle_' . $a ) );
 		}
 	}
@@ -63,7 +63,31 @@ class MoshAI_Backup_Admin {
 		$run  = self::form( 'run', $run );
 
 		MoshAI_Kses::out( $stats . '<div class="mx-grid mx-grid-2">' . self::card( __( 'New backup', 'ai-mcp' ), $run, __( 'Big sites can take a few minutes. Keep this tab open until it finishes.', 'ai-mcp' ), 'dashicons-plus-alt' ) . self::card( __( 'Schedule & storage', 'ai-mcp' ), self::settings_form( $s ), '', 'dashicons-clock' ) . '</div>' );
+		self::upload_card();
 		MoshAI_Kses::out( self::card( __( 'Your backups', 'ai-mcp' ), self::table( $backups ), __( 'Restore puts the database back as it was. A safety backup of the current database is made first. Files are restored by hand: download the zip and upload what you need.', 'ai-mcp' ), 'dashicons-backup' ) );
+	}
+
+	/**
+	 * Upload a backup, or find files copied into the backup folder. Printed directly: the form needs
+	 * enctype="multipart/form-data", and every value in it is escaped here.
+	 */
+	private static function upload_card() {
+		$max  = (int) wp_max_upload_size();
+		$form = '<form method="post" action="' . esc_url( self::action_url() ) . '" enctype="multipart/form-data">'
+			. '<input type="hidden" name="action" value="moshai_backup_upload">' . wp_nonce_field( 'moshai_backup_upload', '_wpnonce', true, false )
+			. '<div class="mx-field"><label class="mx-label" for="mxb-file">' . esc_html__( 'Backup file', 'ai-mcp' ) . '</label>'
+			. '<input type="file" id="mxb-file" name="backup_file" accept=".sql,.gz,.zip" required="required">'
+			/* translators: %s max upload size */
+			. '<p class="mx-help">' . esc_html( sprintf( __( 'A database dump (.sql or .sql.gz, from this plugin, phpMyAdmin or another backup plugin), a zip holding a .sql, or a files zip. Largest upload this server takes: %s.', 'ai-mcp' ), size_format( $max ) ) ) . '</p></div>'
+			. '<div class="mx-field"><label class="mx-label" for="mxb-note">' . esc_html__( 'Note (optional)', 'ai-mcp' ) . '</label><input type="text" id="mxb-note" name="note" maxlength="120"></div>'
+			. '<button type="submit" class="button button-primary">' . esc_html__( 'Upload backup', 'ai-mcp' ) . '</button></form>';
+		$scan = '<hr><p class="mx-help">' . esc_html__( 'File too big to upload? Copy it by FTP or your host\'s file manager into this folder, then scan:', 'ai-mcp' ) . '</p>'
+			. '<p><code>' . esc_html( str_replace( ABSPATH, '/', MoshAI_Backup::dir() ) ) . '</code></p>'
+			. '<form method="post" action="' . esc_url( self::action_url() ) . '"><input type="hidden" name="action" value="moshai_backup_scan">' . wp_nonce_field( 'moshai_backup_scan', '_wpnonce', true, false )
+			. '<button type="submit" class="button">' . esc_html__( 'Scan the backup folder', 'ai-mcp' ) . '</button></form>';
+		echo '<div class="mx-card"><h2><span class="dashicons dashicons-upload"></span>' . esc_html__( 'Upload a backup', 'ai-mcp' ) . '</h2>'
+			. '<p class="mx-help">' . esc_html__( 'Restoring a database from another site replaces its users too: log in afterwards with an admin account from that site. This site keeps its own address.', 'ai-mcp' ) . '</p>'
+			. $form . $scan . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
 	}
 
 	private static function settings_form( $s ) {
@@ -95,7 +119,7 @@ class MoshAI_Backup_Admin {
 			}
 			$note = esc_html( isset( $m['note'] ) ? $m['note'] : '' );
 			if ( ! empty( $m['source'] ) && 'admin' !== $m['source'] ) {
-				$note .= ' <span class="mx-badge is-off">' . esc_html( 'mcp' === $m['source'] ? 'AI / MCP' : $m['source'] ) . '</span>';
+				$note .= ' <span class="mx-badge is-off">' . esc_html( 'mcp' === $m['source'] ? 'AI / MCP' : ( 'upload' === $m['source'] ? __( 'Uploaded', 'ai-mcp' ) : $m['source'] ) ) . '</span>';
 			}
 			if ( ! empty( $m['warnings'] ) ) {
 				$note .= '<br><small>' . esc_html( implode( ' ', (array) $m['warnings'] ) ) . '</small>';
@@ -157,6 +181,37 @@ class MoshAI_Backup_Admin {
 		}
 		/* translators: %s size */
 		self::back( sprintf( __( 'Backup done (%s).', 'ai-mcp' ), MoshAI_Backup::size( $res['size'] ) ) . ( $res['warnings'] ? ' ' . implode( ' ', $res['warnings'] ) : '' ) );
+	}
+
+	public static function handle_upload() {
+		self::guard( 'upload' );
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- checked below, moved with move_uploaded_file().
+		$f = isset( $_FILES['backup_file'] ) && is_array( $_FILES['backup_file'] ) ? $_FILES['backup_file'] : null;
+		if ( ! $f || ! empty( $f['error'] ) || empty( $f['tmp_name'] ) || ! is_uploaded_file( $f['tmp_name'] ) ) {
+			$code = $f && isset( $f['error'] ) ? (int) $f['error'] : 4;
+			$msg  = in_array( $code, array( 1, 2 ), true )
+				/* translators: %s max upload size */
+				? sprintf( __( 'The file is bigger than this server accepts (%s). Copy it into the backup folder by FTP and use Scan instead.', 'ai-mcp' ), size_format( wp_max_upload_size() ) )
+				: __( 'No file arrived. Pick a .sql, .sql.gz or .zip file and try again.', 'ai-mcp' );
+			self::back( $msg, true );
+		}
+		$res = MoshAI_Backup::import_file( $f['tmp_name'], (string) $f['name'], sanitize_text_field( (string) self::post( 'note' ) ), true );
+		if ( is_wp_error( $res ) ) {
+			self::back( $res->get_error_message(), true );
+		}
+		/* translators: %s size */
+		self::back( sprintf( __( 'Backup uploaded (%s).', 'ai-mcp' ), MoshAI_Backup::size( $res['size'] ) ) . ( $res['warnings'] ? ' ' . implode( ' ', $res['warnings'] ) : '' ) );
+	}
+
+	public static function handle_scan() {
+		self::guard( 'scan' );
+		$res = MoshAI_Backup::scan();
+		/* translators: 1: files added, 2: files skipped */
+		$msg = sprintf( __( 'Scan done: %1$d added, %2$d skipped.', 'ai-mcp' ), count( $res['added'] ), count( $res['skipped'] ) );
+		if ( $res['skipped'] ) {
+			$msg .= ' ' . implode( ' | ', array_slice( $res['skipped'], 0, 5 ) );
+		}
+		self::back( $msg, ! $res['added'] && $res['skipped'] );
 	}
 
 	public static function handle_delete() {
