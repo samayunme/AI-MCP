@@ -1,5 +1,11 @@
 # AI MCP by WEBMOSH: Changelog
 
+## v1.2.3
+
+- **Checkout designs for CartFunnel.** The Store Checkout screen now has a gallery of 8 prebuilt checkout + thank-you designs: Classic, Express, Course Enrollment, Trust Builder, Two-Step, Bold Offer, Minimal and Service Booking. Pick one (tile or dropdown) and a live preview of its checkout and thank-you pages shows underneath, with a light/dark theme switch.
+- **One click to use a design**: apply it to your current Store Checkout, create a new Store Checkout with it, or create it as a separate funnel. Pages are built as editable Elementor layouts (blocks without Elementor) and follow your theme colors.
+- Developers: add designs with the `cartfunnel_checkout_designs` filter; REST at `ai-mcp/v1/cartfunnel-designs/{list,create,apply}`.
+
 ## v1.2.2
 
 - **CartFunnel blends into any theme.** Checkout, thank-you, optin, offer and order bump styles no longer use fixed white cards or gray text. Surfaces, borders and muted text are mixed from the theme's own text color, so they read right on light, dark and colored sites. Inputs, notices and the place-order button keep the theme's styling.
