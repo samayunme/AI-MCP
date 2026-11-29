@@ -75,6 +75,7 @@ class MoshAI_SEO_Settings {
 				'search_title' => 'You searched for %%searchphrase%% %%page%% %%sep%% %%sitename%%',
 				'notfound_title' => 'Page not found %%sep%% %%sitename%%',
 				'noindex_paged' => 0,
+				'noindex_store_pages' => 1,
 				'attachment_redirect' => 1,
 			),
 			'sitemap'     => array(
