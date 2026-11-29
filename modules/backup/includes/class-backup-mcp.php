@@ -48,13 +48,16 @@ class MoshAI_Backup_MCP {
 				return 'Backups: deleted ' . $id;
 			case 'backup_update_settings':
 				return 'Backups: changed the backup settings';
+			case 'backup_scan':
+				return 'Backups: scanned the backup folder';
 		}
 		return 'Backups: ' . str_replace( '_', ' ', substr( $tool, 7 ) );
 	}
 
 	public static function tools( $tools ) {
 		$t       = 'MoshAI_MCP';
-		$tools[] = $t::tool( 'backup_list', 'List backups made by AI MCP (newest first): id, date, contents (database, files), size, note.' );
+		$tools[] = $t::tool( 'backup_list', 'List backups made or uploaded in AI MCP (newest first): id, date, contents (database, files), size, note.' );
+		$tools[] = $t::tool( 'backup_scan', 'Find backup files copied into the private backup folder (by FTP or a file manager: .sql, .sql.gz, or .zip with a .sql or site files) and add them as backups, so they can be restored with backup_restore. Uploaded dumps from another site keep this site\'s address.' );
 		$tools[] = $t::tool(
 			'backup_create',
 			'Back up the site now. Do this before big changes (redesigns, bulk edits, plugin or settings changes). parts: ["db"] is fast; ["db","files"] also zips wp-content or uploads and can take minutes on big sites.',
@@ -127,6 +130,12 @@ class MoshAI_Backup_MCP {
 					'schedule' => $s['schedule'],
 					'next_run' => $n ? wp_date( 'Y-m-d H:i', $n ) : '',
 					'keep'     => $s['keep'],
+				);
+			case 'backup_scan':
+				$res = MoshAI_Backup::scan();
+				return array(
+					'added'   => $res['added'],
+					'skipped' => $res['skipped'],
 				);
 			case 'backup_create':
 				$parts = isset( $a['parts'] ) ? (array) $a['parts'] : array( 'db' );
