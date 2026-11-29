@@ -140,26 +140,60 @@ class MoshAI_Backup_Engine {
 		if ( ! $fh ) {
 			return new WP_Error( 'moshai_backup_read', __( 'Cannot read the backup file.', 'ai-mcp' ) );
 		}
-		$count  = 0;
-		$errors = array();
-		$prefix = $wpdb->prefix;
+		$count   = 0;
+		$tables  = 0;
+		$errors  = array();
+		$prefix  = $wpdb->prefix;
+		$dropped = array();
+		$buf     = '';
+		// Reads this plugin's dumps and standard mysqldump / phpMyAdmin exports (multi-line CREATE TABLE).
+		$allowed = '/^(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO|LOCK TABLES|UNLOCK TABLES|SET |\/\*!40101 SET NAMES|\/\*!40000 ALTER TABLE)/i';
+		$named   = '/^(DROP TABLE IF EXISTS|CREATE TABLE(?: IF NOT EXISTS)?|INSERT INTO|LOCK TABLES|\/\*!40000 ALTER TABLE)\s+`([^`]+)`/i';
 		while ( true ) {
 			$line = $gz ? gzgets( $fh ) : fgets( $fh );
 			if ( false === $line ) {
 				break;
 			}
 			$line = rtrim( $line, "\r\n" );
-			if ( '' === $line || 0 === strpos( $line, '--' ) ) {
+			if ( '' === $buf ) {
+				$t = ltrim( $line );
+				if ( '' === $t || 0 === strpos( $t, '--' ) || 0 === strpos( $t, '#' ) ) {
+					continue;
+				}
+				if ( 0 === strpos( $t, '/*' ) && '*/' === substr( rtrim( $t ), -2 ) ) {
+					continue; // One-line comment without a semicolon (MariaDB sandbox line and similar).
+				}
+			}
+			$buf .= ( '' === $buf ? '' : "\n" ) . $line;
+			if ( ';' !== substr( rtrim( $line ), -1 ) ) {
+				if ( strlen( $buf ) > 64 * MB_IN_BYTES ) {
+					$errors[] = __( 'A statement is too long to restore.', 'ai-mcp' );
+					$buf      = '';
+				}
 				continue;
 			}
-			// Only statements this engine writes, and only on this site's tables.
-			if ( ! preg_match( '/^(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO|SET |\/\*!40101 SET NAMES)/', $line ) ) {
+			$stmt = ltrim( $buf );
+			$buf  = '';
+			// Only plain table statements, and only on this site's tables.
+			if ( ! preg_match( $allowed, $stmt ) ) {
 				continue;
 			}
-			if ( preg_match( '/^(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO) `([^`]+)`/', $line, $m ) && 0 !== strpos( $m[2], $prefix ) ) {
-				continue;
+			if ( preg_match( $named, $stmt, $m ) ) {
+				if ( 0 !== strpos( $m[2], $prefix ) ) {
+					continue;
+				}
+				// Exports without DROP TABLE: drop first so CREATE does not fail on an existing table.
+				if ( 0 === stripos( $m[1], 'DROP' ) ) {
+					$dropped[ $m[2] ] = true;
+				} elseif ( 0 === stripos( $m[1], 'CREATE' ) ) {
+					if ( empty( $dropped[ $m[2] ] ) ) {
+						$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $m[2] ) . '`' ); // phpcs:ignore WordPress.DB
+						$dropped[ $m[2] ] = true;
+					}
+					++$tables;
+				}
 			}
-			$ok = $wpdb->query( $line ); // phpcs:ignore WordPress.DB
+			$ok = $wpdb->query( $stmt ); // phpcs:ignore WordPress.DB
 			if ( false === $ok ) {
 				$errors[] = substr( $wpdb->last_error, 0, 200 );
 				if ( count( $errors ) > 20 ) {
@@ -172,6 +206,10 @@ class MoshAI_Backup_Engine {
 			gzclose( $fh );
 		} else {
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+		if ( 0 === $tables && 0 === $count ) {
+			/* translators: %s table prefix */
+			return new WP_Error( 'moshai_backup_restore', sprintf( __( 'Nothing to restore: the file has no tables starting with %s.', 'ai-mcp' ), $prefix ) );
 		}
 		if ( $errors && $count < 3 ) {
 			return new WP_Error( 'moshai_backup_restore', implode( ' | ', $errors ) );
@@ -263,5 +301,84 @@ class MoshAI_Backup_Engine {
 			'count'   => $count,
 			'skipped' => $skipped,
 		);
+	}
+
+	/** Table prefix of a dump, read from its first CREATE TABLE for an options table. '' when unknown. */
+	public static function detect_prefix( $file ) {
+		$gz = '.gz' === substr( $file, -3 );
+		$fh = $gz ? gzopen( $file, 'rb' ) : fopen( $file, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $fh ) {
+			return '';
+		}
+		$found = '';
+		$read  = 0;
+		while ( $read < 20 * MB_IN_BYTES ) {
+			$line = $gz ? gzgets( $fh ) : fgets( $fh );
+			if ( false === $line ) {
+				break;
+			}
+			$read += strlen( $line );
+			if ( preg_match( '/^CREATE TABLE(?: IF NOT EXISTS)?\s+`([A-Za-z0-9_]*?)options`/i', ltrim( $line ), $m ) ) {
+				$found = $m[1];
+				break;
+			}
+		}
+		if ( $gz ) {
+			gzclose( $fh );
+		} else {
+			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
+		return $found;
+	}
+
+	/** Name of the .sql inside a zip that holds nothing else but database dumps, or ''. */
+	public static function zip_sql_entry( $zip_file ) {
+		if ( ! class_exists( 'ZipArchive' ) ) {
+			return '';
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_file ) ) {
+			return '';
+		}
+		$sql  = '';
+		$size = -1;
+		$ok   = $zip->numFiles > 0;
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$st = $zip->statIndex( $i );
+			if ( ! $st || '/' === substr( $st['name'], -1 ) ) {
+				continue;
+			}
+			$base = strtolower( wp_basename( $st['name'] ) );
+			if ( '.sql' === substr( $base, -4 ) ) {
+				if ( (int) $st['size'] > $size ) {
+					$sql  = $st['name'];
+					$size = (int) $st['size'];
+				}
+			} elseif ( ! in_array( $base, array( 'wpvivid_package_info.json', 'readme.txt', 'manifest.json' ), true ) ) {
+				$ok = false; // Real site files inside: keep it as a files backup.
+				break;
+			}
+		}
+		$zip->close();
+		return $ok ? $sql : '';
+	}
+
+	/** Copy one entry out of a zip to $dest. */
+	public static function extract_entry( $zip_file, $entry, $dest ) {
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_file ) ) {
+			return false;
+		}
+		$in  = $zip->getStream( $entry );
+		$out = $in ? fopen( $dest, 'wb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $in || ! $out ) {
+			$zip->close();
+			return false;
+		}
+		stream_copy_to_stream( $in, $out );
+		fclose( $in ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$zip->close();
+		return file_exists( $dest ) && filesize( $dest ) > 0;
 	}
 }
