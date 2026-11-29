@@ -427,7 +427,7 @@ class MoshAI_CF_Designs {
 	/* ---------- Preview ---------- */
 
 	private static function mock_field( $label, $value = '', $cls = 'form-row-wide' ) {
-		return '<p class="form-row ' . $cls . '"><label>' . esc_html( $label ) . ' <abbr class="required">*</abbr></label><input class="input-text" type="text" value="' . esc_attr( $value ) . '" readonly tabindex="-1"></p>';
+		return '<p class="form-row ' . $cls . '"><label>' . esc_html( $label ) . ' <abbr class="required">*</abbr></label><span class="input-text cfd-fake">' . esc_html( $value ) . '</span></p>';
 	}
 
 	/** Static look-alike of the WooCommerce checkout, using the real class names. */
@@ -437,12 +437,12 @@ class MoshAI_CF_Designs {
 		if ( 'two-step' === $layout ) {
 			$h .= '<div class="cf-steps-nav"><span class="is-active">' . esc_html__( 'Your details', 'ai-mcp' ) . '</span><span>' . esc_html__( 'Payment', 'ai-mcp' ) . '</span></div>';
 		}
-		$h .= '<div class="woocommerce-form-coupon-toggle"><div class="woocommerce-info">' . esc_html__( 'Have a coupon?', 'ai-mcp' ) . ' <a href="#">' . esc_html__( 'Click here to enter your code', 'ai-mcp' ) . '</a></div></div>';
+		$h .= '<div class="woocommerce-form-coupon-toggle"><div class="woocommerce-info">' . esc_html__( 'Have a coupon?', 'ai-mcp' ) . ' <u>' . esc_html__( 'Click here to enter your code', 'ai-mcp' ) . '</u></div></div>';
 		$h .= '<form class="checkout woocommerce-checkout"><div id="customer_details" class="col2-set"><div class="col-1"><div class="woocommerce-billing-fields"><h3>' . esc_html__( 'Billing details', 'ai-mcp' ) . '</h3><div class="woocommerce-billing-fields__field-wrapper">';
 		$h .= self::mock_field( __( 'First name', 'ai-mcp' ), 'Alex', 'form-row-first' ) . self::mock_field( __( 'Last name', 'ai-mcp' ), 'Morgan', 'form-row-last' ) . self::mock_field( __( 'Email address', 'ai-mcp' ), 'alex@example.com' ) . self::mock_field( __( 'Country / Region', 'ai-mcp' ), 'United States (US)' );
 		$h .= '</div></div></div></div>';
 		$h .= '<h3 id="order_review_heading">' . esc_html__( 'Your order', 'ai-mcp' ) . '</h3><div id="order_review" class="woocommerce-checkout-review-order"><table class="shop_table woocommerce-checkout-review-order-table"><thead><tr><th class="product-name">' . esc_html__( 'Product', 'ai-mcp' ) . '</th><th class="product-total">' . esc_html__( 'Subtotal', 'ai-mcp' ) . '</th></tr></thead><tbody><tr class="cart_item"><td class="product-name">' . esc_html__( 'Your product', 'ai-mcp' ) . ' <strong class="product-quantity">&times;&nbsp;1</strong></td><td class="product-total">' . esc_html( $price ) . '</td></tr></tbody><tfoot><tr class="cart-subtotal"><th>' . esc_html__( 'Subtotal', 'ai-mcp' ) . '</th><td>' . esc_html( $price ) . '</td></tr><tr class="order-total"><th>' . esc_html__( 'Total', 'ai-mcp' ) . '</th><td>' . esc_html( $price ) . '</td></tr></tfoot></table>';
-		$h .= '<div id="payment" class="woocommerce-checkout-payment"><ul class="wc_payment_methods payment_methods methods"><li class="wc_payment_method"><input type="radio" checked tabindex="-1"> <label>' . esc_html__( 'Credit card', 'ai-mcp' ) . '</label><div class="payment_box"><p>' . esc_html__( 'Pay securely with your card.', 'ai-mcp' ) . '</p></div></li></ul><div class="form-row place-order"><div class="woocommerce-privacy-policy-text"><p>' . esc_html__( 'Your personal data will be used to process your order.', 'ai-mcp' ) . '</p></div><button type="button" class="button alt" id="place_order" tabindex="-1">' . esc_html__( 'Place order', 'ai-mcp' ) . '</button></div></div></div></form></div></div>';
+		$h .= '<div id="payment" class="woocommerce-checkout-payment"><ul class="wc_payment_methods payment_methods methods"><li class="wc_payment_method"><span class="cfd-radio"></span> <label>' . esc_html__( 'Credit card', 'ai-mcp' ) . '</label><div class="payment_box"><p>' . esc_html__( 'Pay securely with your card.', 'ai-mcp' ) . '</p></div></li></ul><div class="form-row place-order"><div class="woocommerce-privacy-policy-text"><p>' . esc_html__( 'Your personal data will be used to process your order.', 'ai-mcp' ) . '</p></div><span class="button alt" id="place_order">' . esc_html__( 'Place order', 'ai-mcp' ) . '</span></div></div></div></form></div></div>';
 		return $h;
 	}
 
@@ -469,6 +469,8 @@ class MoshAI_CF_Designs {
 				$h .= self::html( $r );
 			}
 		}
+		// Previews are pictures, not forms: no buttons, links or toggles inside.
+		$h = str_replace( array( '<details class="cf-d-faq-item">', '</details>', '<summary>', '</summary>' ), array( '<div class="cf-d-faq-item">', '</div>', '<div class="cfd-q">', '</div>' ), $h );
 		return $h . '</div>';
 	}
 
