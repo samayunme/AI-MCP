@@ -6,6 +6,7 @@
  *   <id>.json          manifest (what is inside, sizes, site URL, note)
  *   <id>-db.sql.gz     the database (tables with this site's prefix), one statement per line
  *   <id>-files.zip     wp-content (or only uploads), without caches and other backups
+ * Backups can also be uploaded (.sql, .sql.gz, .zip) or copied into the folder and found with Scan.
  *
  * Backups run from the dashboard, on a schedule (WP-Cron) or by an AI through MCP, for example
  * "back up the site before you change anything". Database restores take a safety backup first.
@@ -13,7 +14,7 @@
  * Folder layout:
  *   includes/class-backup-engine.php  dump and restore the database, zip the files
  *   includes/class-backup-admin.php   Backups screen (works without JavaScript)
- *   includes/class-backup-mcp.php     MCP tools: backup_list, backup_create, backup_delete, backup_restore, backup_settings
+ *   includes/class-backup-mcp.php     MCP tools: backup_list, backup_scan, backup_create, backup_delete, backup_restore, backup_settings
  *
  * @package AI_MCP
  */
@@ -298,6 +299,116 @@ class MoshAI_Backup {
 		}
 	}
 
+	/* ---------- Upload & scan ---------- */
+
+	/** Files a backup can be made from: .sql, .sql.gz / .gz, or .zip (files, or a zip holding one .sql). */
+	public static function importable( $name ) {
+		$n = strtolower( (string) $name );
+		return (bool) preg_match( '/\.(sql|sql\.gz|gz|zip)$/', $n );
+	}
+
+	/**
+	 * Add a backup from a file: an upload ($uploaded = true, moved with move_uploaded_file) or a file
+	 * already sitting in the backup folder (renamed). Returns the manifest or WP_Error.
+	 */
+	public static function import_file( $src, $name, $note = '', $uploaded = false ) {
+		$name = sanitize_file_name( wp_basename( (string) $name ) );
+		$low  = strtolower( $name );
+		if ( ! self::importable( $low ) || ! is_file( $src ) ) {
+			return new WP_Error( 'moshai_backup_type', __( 'Use a .sql, .sql.gz or .zip file.', 'ai-mcp' ) );
+		}
+		$head = (string) file_get_contents( $src, false, null, 0, 4 ); // phpcs:ignore
+		$is_gz  = "\x1f\x8b" === substr( $head, 0, 2 );
+		$is_zip = 'PK' === substr( $head, 0, 2 );
+		if ( ( '.zip' === substr( $low, -4 ) && ! $is_zip ) || ( '.gz' === substr( $low, -3 ) && ! $is_gz ) ) {
+			return new WP_Error( 'moshai_backup_type', __( 'The file is damaged or not what its name says.', 'ai-mcp' ) );
+		}
+
+		$id   = wp_date( 'Ymd-His' ) . '-' . strtolower( wp_generate_password( 4, false, false ) );
+		$part = 'files';
+		if ( $is_gz ) {
+			$dest = self::file( $id, 'db' );
+			$part = 'db';
+		} elseif ( $is_zip ) {
+			$sql = MoshAI_Backup_Engine::zip_sql_entry( $src );
+			if ( $sql ) {
+				$part = 'db';
+				$dest = self::file( $id, 'db_plain' );
+			} else {
+				$dest = self::file( $id, 'files' );
+			}
+		} else {
+			$dest = self::file( $id, 'db_plain' );
+			$part = 'db';
+		}
+
+		if ( $is_zip && 'db' === $part ) {
+			// A zip that only carries a database dump (exports from phpMyAdmin or other backup plugins): unpack the .sql.
+			$ok = MoshAI_Backup_Engine::extract_entry( $src, $sql, $dest );
+			if ( $uploaded ) {
+				@unlink( $src ); // phpcs:ignore
+			} elseif ( $ok ) {
+				@unlink( $src ); // phpcs:ignore
+			}
+		} else {
+			$ok = $uploaded ? move_uploaded_file( $src, $dest ) : @rename( $src, $dest ); // phpcs:ignore
+		}
+		if ( ! $ok || ! file_exists( $dest ) ) {
+			return new WP_Error( 'moshai_backup_move', __( 'Could not save the file in the backup folder. Check the folder is writable.', 'ai-mcp' ) );
+		}
+
+		$manifest = array(
+			'version'  => 1,
+			'created'  => time(),
+			'note'     => trim( sanitize_text_field( (string) $note ) . ' ' . sprintf( /* translators: %s file name */ __( '(uploaded: %s)', 'ai-mcp' ), $name ) ),
+			'source'   => 'upload',
+			'parts'    => array( $part ),
+			'site_url' => '',
+			'wp'       => '',
+			'plugin'   => defined( 'MOSHAI_VERSION' ) ? MOSHAI_VERSION : '',
+			'prefix'   => 'db' === $part ? MoshAI_Backup_Engine::detect_prefix( $dest ) : '',
+			'scope'    => 'files' === $part ? 'upload' : '',
+			'warnings' => array(),
+		);
+		if ( 'db' === $part && '' !== $manifest['prefix'] && $manifest['prefix'] !== $GLOBALS['wpdb']->prefix ) {
+			/* translators: 1: prefix in file, 2: prefix of this site */
+			$manifest['warnings'][] = sprintf( __( 'Its tables start with %1$s, this site uses %2$s: it cannot be restored here.', 'ai-mcp' ), $manifest['prefix'], $GLOBALS['wpdb']->prefix );
+		}
+		file_put_contents( self::file( $id, 'manifest' ), wp_json_encode( $manifest ) ); // phpcs:ignore
+		return self::get( $id );
+	}
+
+	/** Turn .sql / .sql.gz / .zip files copied into the backup folder (FTP, file manager) into backups. */
+	public static function scan() {
+		$dir   = self::dir();
+		$found = glob( $dir . '*' );
+		$added = array();
+		$skip  = array();
+		foreach ( $found ? $found : array() as $f ) {
+			$name = wp_basename( $f );
+			if ( ! is_file( $f ) || in_array( $name, array( 'index.php', '.htaccess', 'web.config' ), true ) ) {
+				continue;
+			}
+			if ( preg_match( '/^\d{8}-\d{6}-[a-z0-9]{4}(\.json|-db\.sql|-db\.sql\.gz|-files\.zip)$/', $name ) ) {
+				continue; // Already part of a backup.
+			}
+			if ( ! self::importable( $name ) ) {
+				$skip[] = $name;
+				continue;
+			}
+			$res = self::import_file( $f, $name, __( 'Found in the backup folder', 'ai-mcp' ), false );
+			if ( is_wp_error( $res ) ) {
+				$skip[] = $name . ': ' . $res->get_error_message();
+			} else {
+				$added[] = self::summary( $res );
+			}
+		}
+		return array(
+			'added'   => $added,
+			'skipped' => $skip,
+		);
+	}
+
 	/**
 	 * Restore the database of a backup. A safety backup of the current database is made first.
 	 * Files are not restored automatically: download the zip and upload what you need.
@@ -311,10 +422,10 @@ class MoshAI_Backup {
 		if ( ! $file ) {
 			return new WP_Error( 'moshai_backup_no_db', __( 'This backup has no database.', 'ai-mcp' ) );
 		}
-		if ( ! $force_other_site && untrailingslashit( (string) $m['site_url'] ) !== untrailingslashit( home_url( '/' ) ) ) {
+		if ( ! $force_other_site && '' !== (string) $m['site_url'] && untrailingslashit( (string) $m['site_url'] ) !== untrailingslashit( home_url( '/' ) ) ) {
 			return new WP_Error( 'moshai_backup_other_site', sprintf( /* translators: %s url */ __( 'This backup was made on %s. Restoring it here would point the site to that address.', 'ai-mcp' ), $m['site_url'] ) );
 		}
-		if ( $m['prefix'] !== $GLOBALS['wpdb']->prefix ) {
+		if ( '' !== (string) $m['prefix'] && $m['prefix'] !== $GLOBALS['wpdb']->prefix ) {
 			return new WP_Error( 'moshai_backup_prefix', __( 'This backup uses a different table prefix.', 'ai-mcp' ) );
 		}
 		$safety = self::create( array( 'db' ), sprintf( /* translators: %s backup id */ __( 'Safety copy before restoring %s', 'ai-mcp' ), $id ), 'restore', $id );
@@ -340,8 +451,8 @@ class MoshAI_Backup {
 	}
 
 	/**
-	 * What must survive a restore: the backup folder key, backup settings and the current MCP
-	 * access token (so the AI or app that asked for the restore stays connected).
+	 * What must survive a restore: the backup folder key, backup settings, this site's address and the
+	 * current MCP access token (so the AI or app that asked for the restore stays connected).
 	 */
 	private static function preserve() {
 		$settings = get_option( MoshAI_Settings::KEY, array() );
@@ -349,6 +460,8 @@ class MoshAI_Backup {
 			'options' => array(
 				'moshai_backup_dir_key' => get_option( 'moshai_backup_dir_key' ),
 				self::OPTION            => get_option( self::OPTION ),
+				'siteurl'               => get_option( 'siteurl' ),
+				'home'                  => get_option( 'home' ),
 			),
 			'token'   => is_array( $settings ) && isset( $settings['mcp_token_hash'] ) ? (string) $settings['mcp_token_hash'] : '',
 		);
